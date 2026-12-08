@@ -2,6 +2,8 @@
 
 Index: [Screen plan](20_plan_pages.md). Route `/log`. File `client/src/pages/AddTransactionPage.tsx`.
 
+**Pass this step, then continue.** [Income](26_page_income.md) lists the year's income at `/income`.
+
 The API is `GET /work-days/:date/summary` and `POST /work-days/:date/logs`. The date comes from the `date` query. If it is missing, use today in London.
 
 ## On the screen
@@ -46,3 +48,5 @@ Log Maya as number 1 for 1 hour 30 minutes, Deep tissue, with the £2 extra. The
 Log the same person again. The form does not clear the old row, and there is a message that this number is already logged.
 
 One minute with no treatment type makes the new row £0.42 while the default rate is £25. `From treatments` increases by 42 pence. `You receive` is still £100.00.
+
+**Pass this step, then continue.** [Income](26_page_income.md) lists the year's income at `/income`.

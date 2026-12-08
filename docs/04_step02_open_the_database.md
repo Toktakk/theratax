@@ -2,6 +2,8 @@
 
 Map: [Build plan](02_project_plans.md) Previous: [Step 1](03_step01_understand_the_running_app.md) Next: [Step 3 — Add Prisma](05_step03_add_prisma.md)
 
+**Pass this step, then continue.** [Step 3](05_step03_add_prisma.md) adds Prisma so the app can reach Postgres. There is still no business table.
+
 ## Why this step comes first
 
 Tables are not created in this step, but the Postgres process must accept a connection before Prisma has somewhere to talk. MinIO starts at the same time, so you do not come back to set up file storage in the receipts step. This step does not upload a file yet.
@@ -89,4 +91,4 @@ The result is that the app owns no tables (`Did not find any relations` is enoug
 - Console 9001 does not open: look at `docker compose logs minio`. The image `pgsty/silo` is MinIO at this tag.
 - `GET /` does not answer: go back to `start:dev` from step 1. This step does not change Nest code.
 
-**Pass this step, then continue.**
+**Pass this step, then continue.** [Step 3](05_step03_add_prisma.md) adds Prisma so the app can reach Postgres. There is still no business table.

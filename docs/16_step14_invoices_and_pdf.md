@@ -2,6 +2,8 @@
 
 Map: [Build plan](02_project_plans.md) Previous: [Step 13](15_step13_tax_summary.md) Next: [Step 15 — React shell](17_step15_react_shell.md)
 
+**Pass this step, then continue.** [Step 15](17_step15_react_shell.md) builds the React shell. The pages are still empty frames.
+
 ## Why this step comes first
 
 An invoice is a picture of rows already saved. It is not a new total typed in. Paying is a status on the document. It does not create a treatment row, and it does not change `incomePence` on the tax summary.
@@ -157,4 +159,4 @@ A period with no treatment row gets `400` and the message `No treatments in that
 - Tax increases after paying: some code creates a `TreatmentLog`, or adds the invoice `amountPence` into the summary. Remove that path. The summary reads work days only.
 - The PDF is blank: you have not `drawText`'d the invoice number and the total. This step's check is that those three strings are in the bytes, not that the page looks polished.
 
-**Pass this step, then continue.**
+**Pass this step, then continue.** [Step 15](17_step15_react_shell.md) builds the React shell. The pages are still empty frames.

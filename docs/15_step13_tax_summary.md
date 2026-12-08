@@ -2,6 +2,8 @@
 
 Map: [Build plan](02_project_plans.md) Previous: [Step 12](14_step12_receipts.md) Next: [Step 14 — Invoices and PDF](16_step14_invoices_and_pdf.md)
 
+**Pass this step, then continue.** [Step 14](16_step14_invoices_and_pdf.md) builds an invoice from saved rows, downloads a PDF, and marks it paid.
+
 ## Why this step comes first
 
 The formula has been locked since step 5. The work left is to pick the rows in that year, sum them into two numbers, then call `calculateTaxSummary` once. The dashboard uses the same totals, so it lives in this step. Do not split off a second formula.
@@ -86,4 +88,4 @@ A work day with no row does not increase `incomePence`.
 - An empty day adds £100: you sent `logCount` greater than 0 when there is no row.
 - The formula is in the controller: move the rate multiplication back into `calculateTaxSummary`. The service only loads and calls.
 
-**Pass this step, then continue.**
+**Pass this step, then continue.** [Step 14](16_step14_invoices_and_pdf.md) builds an invoice from saved rows, downloads a PDF, and marks it paid.

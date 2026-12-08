@@ -2,6 +2,8 @@
 
 Map: [Build plan](02_project_plans.md) Previous: [Step 8](10_step08_directory.md) Next: [Step 10 — Treatment log](12_step10_treatment_log.md)
 
+**Pass this step, then continue.** [Step 10](12_step10_treatment_log.md) logs one person at a time, and the day's received total.
+
 ## Why this step comes first
 
 One treatment is tied to one day and one workplace. The client number is not a name typed again. It is the position in the list chosen for that day. If there is no work day yet, step 10 has nowhere to put a row.
@@ -111,4 +113,4 @@ Deleting a workplace that already has a work day gets `409` and the message `Wor
 - The same day becomes two rows: you did not find the existing row from `userId` and the date before creating, or you compared `Date` values from different times of day so they missed the constraint. Store and look up with the same noon-UTC date.
 - The second client also gets number 1: use the array index plus one as `clientNumber`, not the client id.
 
-**Pass this step, then continue.**
+**Pass this step, then continue.** [Step 10](12_step10_treatment_log.md) logs one person at a time, and the day's received total.

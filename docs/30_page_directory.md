@@ -2,6 +2,8 @@
 
 Index: [Screen plan](20_plan_pages.md). Route `/directory`. File `client/src/pages/DirectoryPage.tsx`.
 
+**Pass this step, then continue.** [Business settings](31_page_business_settings.md) edits the name, address, and default rate at `/settings`.
+
 The API is the directory group of routes from [step 8](10_step08_directory.md). Load once from `GET /directory`, then load again after create, edit, or delete.
 
 ## On the screen
@@ -33,3 +35,5 @@ Add Solace Spa, Maya Collins, Deep tissue at £25 an hour, a weekday guarantee o
 Add `solace spa` again. The row is not added, and there is a `409` message.
 
 Delete a workplace that already has a work day. The row stays, with a message that it is used by a work day. Delete a workplace that is not used yet, and the row disappears.
+
+**Pass this step, then continue.** [Business settings](31_page_business_settings.md) edits the name, address, and default rate at `/settings`.

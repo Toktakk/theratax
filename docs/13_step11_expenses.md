@@ -2,6 +2,8 @@
 
 Map: [Build plan](02_project_plans.md) Previous: [Step 10](12_step10_treatment_log.md) Next: [Step 12 — Receipts](14_step12_receipts.md)
 
+**Pass this step, then continue.** [Step 12](14_step12_receipts.md) attaches one file, then hands out a 15-minute link.
+
 ## Why this step comes first
 
 Tax needs both income and expenses. An expense counts when it is logged. It does not wait for a receipt, and it does not wait for an invoice. The file is a second request in the next step.
@@ -85,4 +87,4 @@ An amount of `0` gets `400` and `message` is an array. Bee gets `404`.
 - Bee sees Emma's row: the list `GET` or the single-item `GET` has no `userId` condition.
 - A negative amount is stored: the DTO uses `@Min(0)` instead of `@Min(1)`, or the decorator was not applied.
 
-**Pass this step, then continue.**
+**Pass this step, then continue.** [Step 12](14_step12_receipts.md) attaches one file, then hands out a 15-minute link.

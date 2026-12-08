@@ -1,5 +1,7 @@
 # Build plan for TheraTax
 
+**Pass this step, then continue.** [Step 1](03_step01_understand_the_running_app.md) makes Nest answer `TheraTax. Calm books. Clear mind.` on port 3000.
+
 This file is the map of the work. Build by opening one step file at a time. A step is done when the check command or the Postman request matches what that file writes. The lesson teaches the build order. It does not change the app by itself.
 
 The order starts from an empty folder. The contract is [`api-spec.md`](api-spec.md). The user path is [`01_user_flow.md`](01_user_flow.md).
@@ -52,7 +54,7 @@ Finish the step you have open, until the check command matches what that file wr
 
 "Checkable" means a command or a Postman request you send and can see. A file existing is not enough. If there is no check command yet, the step is not done, and you do not open the next file.
 
-Each step owns its own files. Every step ends with **Pass this step, then continue**. If the result does not match, stop at that step's "If this fails" section.
+Each step owns its own files. The line **Pass this step, then continue** is at the top and the bottom of every file in this folder, and it links to the next file. If the result does not match, stop at that step's "If this fails" section.
 
 ## Contract the whole lesson uses
 
@@ -135,3 +137,5 @@ client/             React shell of the user path
 `client/src/pages/SignInPage.tsx` is sign-in. `RegisterPage.tsx` is at `/register`. The other pages use the file names [`20_plan_pages.md`](20_plan_pages.md) names. The shell in step 15 has a menu and empty pages that write the page name. Field details live in that page's file.
 
 A step is done when that step's check command gives the result the file writes.
+
+**Pass this step, then continue.** [Step 1](03_step01_understand_the_running_app.md) makes Nest answer `TheraTax. Calm books. Clear mind.` on port 3000.

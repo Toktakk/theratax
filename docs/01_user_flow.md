@@ -1,5 +1,7 @@
 # TheraTax — The user path
 
+**Pass this step, then continue.** The build order is the [build plan](02_project_plans.md). [Step 1](03_step01_understand_the_running_app.md) is where the app starts.
+
 1. **Sign in or register** — Email and password. Remember me keeps the session for 7 days. Leave it unticked and it lasts 1 day. Forgot password asks the API on this machine for a token, then confirms a new password.
 2. **Set up the business** — Name, the address for the invoice header, and the default hourly rate. Change them later from Business settings.
 3. **Directory and rates** — Keep workplaces, clients, treatment types with an hourly rate, weekday and weekend guarantees, and fixed-amount extras. Set them once, then reuse them.
@@ -13,3 +15,5 @@
 The screens are sign in (`/` in `SignInPage.tsx`), register (`/register`), work day (`/work-setting`), dashboard (`/dashboard`), log a treatment (`/log`), income (`/income`), expenses (`/expenses`), invoices (`/invoices`), tax (`/tax`), directory (`/directory`), and settings (`/settings`). The index is [`20_plan_pages.md`](20_plan_pages.md).
 
 The step that has to stay fast is step 5: one request per person. The receipt file is a second request when there is a file. Invoices and tax may take a short load.
+
+**Pass this step, then continue.** The build order is the [build plan](02_project_plans.md). [Step 1](03_step01_understand_the_running_app.md) is where the app starts.

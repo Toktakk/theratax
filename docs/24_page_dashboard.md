@@ -2,6 +2,8 @@
 
 Index: [Screen plan](20_plan_pages.md). Route `/dashboard`. File `client/src/pages/DashboardPage.tsx`.
 
+**Pass this step, then continue.** [Log a treatment](25_page_add_transaction.md) saves one person at `/log`.
+
 The API is `GET /dashboard` and `GET /users/me` from [step 13](15_step13_tax_summary.md). Every figure on the page comes from this response. Do not hard-code sample figures from the Figma sketch.
 
 ## On the screen
@@ -32,3 +34,5 @@ An account with totals from steps 10 and 11 shows November 2026 income as the da
 A new account can sit on this page without crashing. The cards are £0.00, and the empty table has a sentence that there are no entries yet.
 
 The log button goes to `/log`.
+
+**Pass this step, then continue.** [Log a treatment](25_page_add_transaction.md) saves one person at `/log`.

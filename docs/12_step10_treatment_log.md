@@ -2,6 +2,8 @@
 
 Map: [Build plan](02_project_plans.md) Previous: [Step 9](11_step09_work_setting.md) Next: [Step 11 — Expenses](13_step11_expenses.md)
 
+**Pass this step, then continue.** [Step 11](13_step11_expenses.md) saves one expense row per request.
+
 ## Why this step comes first
 
 This is the request the user sends most often. One person per request. The money must be born on the server from the rate and the minutes, and the day's pay must call `calculateDayPay` from step 5 without writing the formula again.
@@ -119,4 +121,4 @@ A body that includes `amountPence` gets `400` and `message` is an array.
 - `receivedPence` is `10000` even when there is no row yet: `logCount` does not match the real length of the list.
 - Number 1 on another day is rejected: the constraint was placed on the whole user. The correct constraint is `workDayId` with `clientNumber`.
 
-**Pass this step, then continue.**
+**Pass this step, then continue.** [Step 11](13_step11_expenses.md) saves one expense row per request.

@@ -1,5 +1,7 @@
 # TheraTax screen plan
 
+**Pass this step, then continue.** [Sign in](21_page_login.md) is the first page, at `/`.
+
 This file is the map of the React pages. Each page has its own file for fields, checks, and the pass check. This file does not change the app by itself.
 
 The screens follow [`01_user_flow.md`](01_user_flow.md). The API build order is [`02_project_plans.md`](02_project_plans.md). [Step 15](17_step15_react_shell.md) builds the shell, the menu, and the empty pages. The contract is [`api-spec.md`](api-spec.md).
@@ -71,3 +73,5 @@ Money on screen is pounds. Money in the API is pence. £20 is `2000`. A date on 
 ## What a page file does not own
 
 The HTTP shape, status codes, and pure functions live in the step files and [`api-spec.md`](api-spec.md). A page file calls them. It does not keep a second formula.
+
+**Pass this step, then continue.** [Sign in](21_page_login.md) is the first page, at `/`.

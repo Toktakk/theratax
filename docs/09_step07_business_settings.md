@@ -2,6 +2,8 @@
 
 Map: [Build plan](02_project_plans.md) Previous: [Step 6](08_step06_register_and_login.md) Next: [Step 8 — Directory](10_step08_directory.md)
 
+**Pass this step, then continue.** [Step 8](10_step08_directory.md) saves workplaces, clients, treatment types, guarantees, and extras.
+
 ## Why this step comes first
 
 An invoice needs a name and an address on the header. The default rate has to exist before a treatment is logged without a treatment type. All three belong to the account, not to a work day.
@@ -76,4 +78,4 @@ A rate of `0` gets `400` and `message` is an array. No token gets `401`.
 - Sending only `city` clears the first address line: you updated the whole row with empty values. Update only the keys present in the body.
 - An empty `addressLine2` string gets `400`: this is the only field that may be empty.
 
-**Pass this step, then continue.**
+**Pass this step, then continue.** [Step 8](10_step08_directory.md) saves workplaces, clients, treatment types, guarantees, and extras.

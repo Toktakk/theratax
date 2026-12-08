@@ -2,6 +2,8 @@
 
 Map: [Build plan](02_project_plans.md) Previous: [Step 3](05_step03_add_prisma.md) Next: [Step 5 — Day pay and tax](07_step05_day_pay_and_tax.md)
 
+**Pass this step, then continue.** [Step 5](07_step05_day_pay_and_tax.md) locks day pay and tax with tests. There is still no HTTP route.
+
 ## Why this step comes first
 
 Every body after this relies on the same pipe. If you have not yet seen it reject an unknown field, that failure gets mixed up with domain errors in step 6.
@@ -99,4 +101,4 @@ After the probe route is deleted, `POST /probe` is not product behaviour. `GET /
 - `message` is the string `Cannot POST /probe`: the app that is listening is not the one you just saved, or it has not been restarted.
 - After the route is deleted, `GET /` breaks: the pipe still needs the `class-validator` package. Check that it is installed, and that `main.ts` still compiles.
 
-**Pass this step, then continue.**
+**Pass this step, then continue.** [Step 5](07_step05_day_pay_and_tax.md) locks day pay and tax with tests. There is still no HTTP route.

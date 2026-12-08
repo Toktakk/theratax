@@ -2,6 +2,8 @@
 
 Map: [Build plan](02_project_plans.md) Previous: [Step 4](06_step04_enable_validation_pipe.md) Next: [Step 6 — Register and sign in](08_step06_register_and_login.md)
 
+**Pass this step, then continue.** [Step 6](08_step06_register_and_login.md) is the first step that writes a product route.
+
 ## Why this step comes first
 
 The day's figures and the tax figures are a contract that tests can lock without a user, without a token, and without a row in the database. If you put the formula in a controller and open the route later, you cannot tell whether a wrong penny came from the formula or from the query.

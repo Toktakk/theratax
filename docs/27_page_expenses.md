@@ -2,6 +2,8 @@
 
 Index: [Screen plan](20_plan_pages.md). Route `/expenses`. File `client/src/pages/ExpensesPage.tsx`.
 
+**Pass this step, then continue.** [Invoices](28_page_invoices.md) issues an invoice and downloads the PDF at `/invoices`.
+
 The API is `POST /expenses`, `GET /expenses?taxYear=2026`, `POST /expenses/:id/receipt`, and `GET /expenses/:id/receipt`.
 
 ## On the screen
@@ -33,3 +35,5 @@ Save The Linen Co. at £86.40 on 16 November 2026, and see −£86.40 with statu
 Attach a real PDF and the status becomes `Receipt filed`. Opening the link shows the file. Attach a `.txt` file and the status stays `Receipt filed` if a previous file succeeded, or stays `Receipt needed` if none has succeeded yet, and the amount is still £86.40.
 
 The income page does not increase because of this expense.
+
+**Pass this step, then continue.** [Invoices](28_page_invoices.md) issues an invoice and downloads the PDF at `/invoices`.

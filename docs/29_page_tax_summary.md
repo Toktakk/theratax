@@ -2,6 +2,8 @@
 
 Index: [Screen plan](20_plan_pages.md). Route `/tax`. File `client/src/pages/TaxSummaryPage.tsx`.
 
+**Pass this step, then continue.** [Directory](30_page_directory.md) keeps workplaces, clients, and rates at `/directory`.
+
 The API is `GET /tax/summary?taxYear=2026` and `PATCH /users/me/tax-set-aside` from [step 13](15_step13_tax_summary.md).
 
 ## On the screen
@@ -38,3 +40,5 @@ An account whose received income for the year is £100 and which has no expenses
 Enter £50.00 set aside, then reload the page. The field is still £50.00.
 
 A profit of £20,000 that comes from income alone shows an income-tax card of £1,486.00, Class 4 of £445.80, and a large figure of £1,931.80. If the large figure is exactly £4,000, that is 20% of the whole profit, which is the figure in the sketch, not the formula from step 5.
+
+**Pass this step, then continue.** [Directory](30_page_directory.md) keeps workplaces, clients, and rates at `/directory`.

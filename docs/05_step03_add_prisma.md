@@ -2,6 +2,8 @@
 
 Map: [Build plan](02_project_plans.md) Previous: [Step 2](04_step02_open_the_database.md) Next: [Step 4 — Enable ValidationPipe](06_step04_enable_validation_pipe.md)
 
+**Pass this step, then continue.** [Step 4](06_step04_enable_validation_pipe.md) proves that an unknown field is rejected, then deletes the probe route.
+
 ## Why this step comes first
 
 Later steps write tables one group at a time. If the app cannot reach the database, every route that follows has nowhere to write. Having a Prisma module is not the same as having a business table. This step ends when the app boots, and `GET /` is still `TheraTax. Calm books. Clear mind.`
@@ -158,4 +160,4 @@ Postman gets `TheraTax. Calm books. Clear mind.` The Nest log has no error about
 - The app cannot boot because the constructor throws `DATABASE_URL is not set`: `main.ts` still does not load dotenv before creating `AppModule`.
 - `SELECT 1` fails: read the Prisma message before adding models. This step has not reached tables yet.
 
-**Pass this step, then continue.**
+**Pass this step, then continue.** [Step 4](06_step04_enable_validation_pipe.md) proves that an unknown field is rejected, then deletes the probe route.

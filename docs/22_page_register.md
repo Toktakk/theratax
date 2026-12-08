@@ -2,6 +2,8 @@
 
 Index: [Screen plan](20_plan_pages.md). Route `/register`. File `client/src/pages/RegisterPage.tsx`.
 
+**Pass this step, then continue.** [Work day](23_page_work_setting.md) picks the date, workplace, and clients at `/work-setting`.
+
 Use the same left column as the sign-in page. The heading on the right is `Create your account`.
 
 ## Fields
@@ -29,3 +31,5 @@ Register a new email and land on the settings page. The sidebar appears, and `GE
 Register the same email and stay at `/register` with the duplicate message.
 
 Click the sign-in link and go to `/` with no token yet, if register did not succeed.
+
+**Pass this step, then continue.** [Work day](23_page_work_setting.md) picks the date, workplace, and clients at `/work-setting`.

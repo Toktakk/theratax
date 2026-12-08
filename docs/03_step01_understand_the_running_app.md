@@ -2,6 +2,8 @@
 
 Map: [Build plan](02_project_plans.md) Next: [Step 2 — Open the database](04_step02_open_the_database.md)
 
+**Pass this step, then continue.** You can leave `start:dev` running. [Step 2](04_step02_open_the_database.md) can check the database without a restart.
+
 ## Why this step comes first
 
 If you have not yet seen `TheraTax. Calm books. Clear mind.` and you go on to open a database or write a new route, you cannot tell whether the app failed to start or the new route is wrong.
