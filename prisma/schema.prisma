@@ -18,9 +18,15 @@ model User {
   city                   String?
   postcode               String?
   defaultHourlyRatePence Int             @default(2500)
+  weekdayGuaranteePence  Int             @default(10000)
+  weekendGuaranteePence  Int             @default(15000)
   createdAt              DateTime        @default(now())
   sessions               Session[]
   resets                 PasswordReset[]
+  workplaces             Workplace[]
+  clients                Client[]
+  treatmentTypes         TreatmentType[]
+  additionalFees         AdditionalFee[]
 }
 
 model Session {
@@ -38,4 +44,42 @@ model PasswordReset {
   usedAt    DateTime?
   userId    Int
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Workplace {
+  id     Int    @id @default(autoincrement())
+  name   String
+  userId Int
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+}
+
+model Client {
+  id     Int    @id @default(autoincrement())
+  name   String
+  userId Int
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+}
+
+model TreatmentType {
+  id              Int    @id @default(autoincrement())
+  name            String
+  hourlyRatePence Int
+  userId          Int
+  user            User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+}
+
+model AdditionalFee {
+  id          Int    @id @default(autoincrement())
+  name        String
+  amountPence Int
+  userId      Int
+  user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
 }

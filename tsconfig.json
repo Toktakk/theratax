@@ -2,6 +2,7 @@
     "compilerOptions": {
       "module": "nodenext",
       "moduleResolution": "nodenext",
+      "rewriteRelativeImportExtensions": true,
       "resolvePackageJsonExports": true,
       "esModuleInterop": true,
       "isolatedModules": true,
@@ -19,5 +20,6 @@
       "strict": true,
       "strictPropertyInitialization": false,
       "types": ["node", "vitest/globals"]
-    }
+    },
+    "include": ["src/**/*.ts", "prisma.config.ts", "vitest.config.ts"]
   }

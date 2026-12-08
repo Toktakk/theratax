@@ -8,6 +8,8 @@ export type PublicUser = {
   city: string | null;
   postcode: string | null;
   defaultHourlyRatePence: number;
+  weekdayGuaranteePence: number;
+  weekendGuaranteePence: number;
 };
 
 export function toPublicUser(user: PublicUser): PublicUser {
@@ -21,5 +23,7 @@ export function toPublicUser(user: PublicUser): PublicUser {
     city: user.city,
     postcode: user.postcode,
     defaultHourlyRatePence: user.defaultHourlyRatePence,
+    weekdayGuaranteePence: user.weekdayGuaranteePence,
+    weekendGuaranteePence: user.weekendGuaranteePence,
   };
 }
