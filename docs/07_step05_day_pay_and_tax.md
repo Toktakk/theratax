@@ -14,7 +14,7 @@ Do not create `GET /tax/summary`. Do not create `POST /work-days`. In this step 
 
 ## The idea
 
-Tax year 2026–27 is `06-04-2026` to `05-04-2027`. The rates are for England, Wales, and Northern Ireland. The £12,570 allowance is applied in full. It is not tapered at £100,000.
+A UK tax year runs from 6 April to 5 April. `taxYear` is the calendar year of 6 April. The first rate card is 2026–27, from `06-04-2026` to `05-04-2027`. A later year that is already open uses the latest loaded card when it has no card of its own. The rates on the 2026 card are for England, Wales, and Northern Ireland. The £12,570 allowance is applied in full. It is not tapered at £100,000.
 
 The day's pay does not live inside the tax function. The tax function receives totals that are already summed.
 
@@ -22,7 +22,7 @@ If that day still has no treatment row, `receivedPence` is 0 even when a guarant
 
 Half-away-from-zero rounding is the same for the time charge and for tax. Take the quotient with the fraction cut off. If the remainder times two is greater than or equal to the divisor, add one. The tax divisor is 100. The time-charge divisor is 60.
 
-Band details, the £20,000 example, and the per-band rounding example are in the [contract](api-spec.md). Copy the characters of the five `assumptions` and the `disclaimer` from there.
+Band details, the £20,000 example, and the per-band rounding example are in the [contract](api-spec.md). For a year that has its own card, paragraphs 1, 2, and 5 are built from that card and must match the contract, including the dash `–` in `2026–27`. Paragraphs 3 and 4, and the `disclaimer`, are copied as written there.
 
 ## Files for this step
 
@@ -68,20 +68,179 @@ export function roundHalfAwayFromZero(
 }
 ```
 
-`src/tax-engine/tax-year.ts`
+`src/tax-engine/rate-cards.ts` holds one card per tax year. `rateCardFor` returns that year's card, or the latest card whose start year is not after the year asked for. `assumptionsFor` builds the five paragraphs from the card that was used.
 
 ```ts
-const TAX_YEAR_START = '2026-04-06';
-const TAX_YEAR_END = '2027-04-05';
+export type RateCard = {
+  startYear: number;
+  personalAllowancePence: number;
+  basicRateLimitPence: number;
+  additionalRateLimitPence: number;
+  basicRatePercent: number;
+  higherRatePercent: number;
+  additionalRatePercent: number;
+  class4MainPercent: number;
+  class4UpperPercent: number;
+  class2ThresholdPence: number;
+  class2WeeklyPence: number;
+};
+
+export const RATE_CARDS: RateCard[] = [
+  {
+    startYear: 2026,
+    personalAllowancePence: 1_257_000,
+    basicRateLimitPence: 5_027_000,
+    additionalRateLimitPence: 12_514_000,
+    basicRatePercent: 20,
+    higherRatePercent: 40,
+    additionalRatePercent: 45,
+    class4MainPercent: 6,
+    class4UpperPercent: 2,
+    class2ThresholdPence: 710_500,
+    class2WeeklyPence: 365,
+  },
+];
+
+export const FIRST_TAX_YEAR = Math.min(
+  ...RATE_CARDS.map((card) => card.startYear),
+);
+
+const EN_DASH = '\u2013';
+
+export function rateCardFor(startYear: number): RateCard {
+  const exact = RATE_CARDS.find((card) => card.startYear === startYear);
+  if (exact) {
+    return exact;
+  }
+  const earlier = RATE_CARDS.filter((card) => card.startYear <= startYear).sort(
+    (left, right) => right.startYear - left.startYear,
+  );
+  const latest = earlier[0];
+  if (!latest) {
+    throw new Error(`No rate card for ${startYear}`);
+  }
+  return latest;
+}
+
+export function assumptionYearLabel(startYear: number): string {
+  const shortEnd = String(startYear + 1).slice(-2);
+  return `${startYear}${EN_DASH}${shortEnd}`;
+}
+
+export function formatPounds(pence: number): string {
+  const negative = pence < 0;
+  const abs = Math.abs(pence);
+  const pounds = Math.trunc(abs / 100);
+  const remainder = abs % 100;
+  const grouped = pounds.toLocaleString('en-GB');
+  const body =
+    remainder === 0
+      ? `£${grouped}`
+      : `£${grouped}.${String(remainder).padStart(2, '0')}`;
+  return negative ? `-${body}` : body;
+}
+
+const ASSUMPTION_INCOME =
+  'Income counts when a work day has at least one treatment log, including any guarantee top-up. Expenses count when they are logged. Marking an invoice paid does not change these totals.';
+
+const ASSUMPTION_RELIEFS =
+  'Student loans, pension contributions, Marriage Allowance, and other reliefs are not applied.';
+
+export function assumptionsFor(requestedStartYear: number): string[] {
+  const card = rateCardFor(requestedStartYear);
+  const cardLabel = assumptionYearLabel(card.startYear);
+  const requestedLabel = assumptionYearLabel(requestedStartYear);
+  const ratesSentence =
+    card.startYear === requestedStartYear
+      ? `Rates are for England, Wales, and Northern Ireland for ${cardLabel}. Scottish Income Tax is not applied.`
+      : `Rates are for England, Wales, and Northern Ireland for ${cardLabel}, used because ${requestedLabel} rates are not loaded. Scottish Income Tax is not applied.`;
+  return [
+    ratesSentence,
+    `Trading profit is treated as the user's only income. The personal allowance of ${formatPounds(card.personalAllowancePence)} is applied in full and is not tapered.`,
+    ASSUMPTION_INCOME,
+    ASSUMPTION_RELIEFS,
+    `Class 2 National Insurance is not included in estimated tax owed. At or above ${formatPounds(card.class2ThresholdPence)} it is treated as paid. Below that, voluntary Class 2 is ${formatPounds(card.class2WeeklyPence)} a week and is not added here.`,
+  ];
+}
+```
+
+`src/tax-engine/tax-year.ts` reads today in `Europe/London`. The supported range runs from `FIRST_TAX_YEAR` through the tax year that contains that date. `isInTaxYear` checks one requested year. `isSupportedDate` checks that the date's own year is inside the supported range.
+
+```ts
+import { FIRST_TAX_YEAR } from './rate-cards.js';
+
+const LONDON = 'Europe/London';
+
+function londonDateParts(now: Date): {
+  year: number;
+  month: number;
+  day: number;
+} {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: LONDON,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+  const read = (type: Intl.DateTimeFormatPartTypes) =>
+    Number(parts.find((part) => part.type === type)?.value);
+  return { year: read('year'), month: read('month'), day: read('day') };
+}
+
+export function currentTaxYearStart(now = new Date()): number {
+  const { year, month, day } = londonDateParts(now);
+  const onOrAfter6April = month > 4 || (month === 4 && day >= 6);
+  return onOrAfter6April ? year : year - 1;
+}
+
+export function taxYearWindow(startYear: number): {
+  start: string;
+  end: string;
+  periodStart: string;
+  periodEnd: string;
+  label: string;
+} {
+  const endYear = startYear + 1;
+  const shortEnd = String(endYear).slice(-2);
+  return {
+    start: `${startYear}-04-06`,
+    end: `${endYear}-04-05`,
+    periodStart: `06-04-${startYear}`,
+    periodEnd: `05-04-${endYear}`,
+    label: `${startYear}-${shortEnd}`,
+  };
+}
+
+export function taxYearOf(occurredOn: string): number {
+  const [day, month, year] = occurredOn.split('-').map((part) => Number(part));
+  const onOrAfter6April = month > 4 || (month === 4 && day >= 6);
+  return onOrAfter6April ? year : year - 1;
+}
+
+export function isSupportedTaxYear(
+  startYear: number,
+  now = new Date(),
+): boolean {
+  return (
+    Number.isInteger(startYear) &&
+    startYear >= FIRST_TAX_YEAR &&
+    startYear <= currentTaxYearStart(now)
+  );
+}
 
 export function isoDate(occurredOn: string): string {
   const [day, month, year] = occurredOn.split('-');
   return `${year}-${month}-${day}`;
 }
 
-export function isInTaxYear(occurredOn: string): boolean {
+export function isInTaxYear(occurredOn: string, startYear: number): boolean {
   const iso = isoDate(occurredOn);
-  return iso >= TAX_YEAR_START && iso <= TAX_YEAR_END;
+  const { start, end } = taxYearWindow(startYear);
+  return iso >= start && iso <= end;
+}
+
+export function isSupportedDate(occurredOn: string, now = new Date()): boolean {
+  return isSupportedTaxYear(taxYearOf(occurredOn), now);
 }
 
 export function isWeekend(occurredOn: string): boolean {
@@ -148,7 +307,9 @@ export function treatmentBasePence(
 `src/tax-engine/calculate-tax.ts`
 
 ```ts
+import { assumptionsFor, rateCardFor } from './rate-cards.js';
 import { roundHalfAwayFromZero } from './round.js';
+import { taxYearWindow } from './tax-year.js';
 
 export interface TaxCalculationInput {
   incomePence: number;
@@ -168,29 +329,20 @@ export interface TaxSummary {
   estimatedTaxOwedPence: number;
   class2: {
     treatedAsPaid: boolean;
-    voluntaryWeeklyPence: 365;
+    voluntaryWeeklyPence: number;
   };
   assumptions: string[];
   disclaimer: string;
 }
 
-const PERSONAL_ALLOWANCE_PENCE = 1_257_000;
-const BASIC_RATE_LIMIT_PENCE = 5_027_000;
-const ADDITIONAL_RATE_LIMIT_PENCE = 12_514_000;
-const CLASS2_THRESHOLD_PENCE = 710_500;
-
-const ASSUMPTIONS = [
-  'Rates are for England, Wales, and Northern Ireland for 2026–27. Scottish Income Tax is not applied.',
-  "Trading profit is treated as the user's only income. The personal allowance of £12,570 is applied in full and is not tapered.",
-  'Income counts when a work day has at least one treatment log, including any guarantee top-up. Expenses count when they are logged. Marking an invoice paid does not change these totals.',
-  'Student loans, pension contributions, Marriage Allowance, and other reliefs are not applied.',
-  'Class 2 National Insurance is not included in estimated tax owed. At or above £7,105 it is treated as paid. Below that, voluntary Class 2 is £3.65 a week and is not added here.',
-];
-
-const DISCLAIMER =
+export const DISCLAIMER =
   'TheraTax produces estimated tax figures for planning purposes only and is not a substitute for formal accounting or tax advice.';
 
-function sliceBetween(profitPence: number, fromPence: number, toPence: number): number {
+function sliceBetween(
+  profitPence: number,
+  fromPence: number,
+  toPence: number,
+): number {
   return Math.max(0, Math.min(profitPence, toPence) - fromPence);
 }
 
@@ -198,32 +350,44 @@ function sliceAbove(profitPence: number, fromPence: number): number {
   return Math.max(0, profitPence - fromPence);
 }
 
-export function calculateTaxSummary(input: TaxCalculationInput): TaxSummary {
+export function calculateTaxSummary(
+  input: TaxCalculationInput,
+  startYear: number,
+): TaxSummary {
+  const card = rateCardFor(startYear);
+  const bounds = taxYearWindow(startYear);
   const netProfitPence = input.incomePence - input.allowableExpensesPence;
   const taxableProfitPence = Math.max(0, netProfitPence);
   const basicSlice = sliceBetween(
     taxableProfitPence,
-    PERSONAL_ALLOWANCE_PENCE,
-    BASIC_RATE_LIMIT_PENCE,
+    card.personalAllowancePence,
+    card.basicRateLimitPence,
   );
   const higherSlice = sliceBetween(
     taxableProfitPence,
-    BASIC_RATE_LIMIT_PENCE,
-    ADDITIONAL_RATE_LIMIT_PENCE,
+    card.basicRateLimitPence,
+    card.additionalRateLimitPence,
   );
-  const additionalSlice = sliceAbove(taxableProfitPence, ADDITIONAL_RATE_LIMIT_PENCE);
+  const additionalSlice = sliceAbove(
+    taxableProfitPence,
+    card.additionalRateLimitPence,
+  );
   const incomeTaxPence =
-    roundHalfAwayFromZero(basicSlice * 20, 100) +
-    roundHalfAwayFromZero(higherSlice * 40, 100) +
-    roundHalfAwayFromZero(additionalSlice * 45, 100);
+    roundHalfAwayFromZero(basicSlice * card.basicRatePercent, 100) +
+    roundHalfAwayFromZero(higherSlice * card.higherRatePercent, 100) +
+    roundHalfAwayFromZero(additionalSlice * card.additionalRatePercent, 100);
   const class4NationalInsurancePence =
-    roundHalfAwayFromZero(basicSlice * 6, 100) +
-    roundHalfAwayFromZero(sliceAbove(taxableProfitPence, BASIC_RATE_LIMIT_PENCE) * 2, 100);
+    roundHalfAwayFromZero(basicSlice * card.class4MainPercent, 100) +
+    roundHalfAwayFromZero(
+      sliceAbove(taxableProfitPence, card.basicRateLimitPence) *
+        card.class4UpperPercent,
+      100,
+    );
 
   return {
-    taxYear: '2026-27',
-    periodStart: '06-04-2026',
-    periodEnd: '05-04-2027',
+    taxYear: bounds.label,
+    periodStart: bounds.periodStart,
+    periodEnd: bounds.periodEnd,
     incomePence: input.incomePence,
     allowableExpensesPence: input.allowableExpensesPence,
     netProfitPence,
@@ -232,10 +396,10 @@ export function calculateTaxSummary(input: TaxCalculationInput): TaxSummary {
     class4NationalInsurancePence,
     estimatedTaxOwedPence: incomeTaxPence + class4NationalInsurancePence,
     class2: {
-      treatedAsPaid: taxableProfitPence >= CLASS2_THRESHOLD_PENCE,
-      voluntaryWeeklyPence: 365,
+      treatedAsPaid: taxableProfitPence >= card.class2ThresholdPence,
+      voluntaryWeeklyPence: card.class2WeeklyPence,
     },
-    assumptions: ASSUMPTIONS,
+    assumptions: assumptionsFor(startYear),
     disclaimer: DISCLAIMER,
   };
 }
@@ -250,13 +414,15 @@ export function calculateTaxSummary(input: TaxCalculationInput): TaxSummary {
 
 `src/tax-engine/treatment-amount.spec.ts` locks 90 minutes at 2500 pence an hour to `3750`, and 1 minute at the same rate to `42`, because the remainder rounds up.
 
-`src/tax-engine/tax-year.spec.ts` locks that `18-11-2026` is in the year and is not a weekend, `06-04-2026` is a Monday so it is not a weekend, `05-04-2026` is outside the year, and `07-11-2026` is a Saturday.
+`src/tax-engine/tax-year.spec.ts` locks that `18-11-2026` is in year `2026` and is not a weekend, `06-04-2026` is a Monday so it is not a weekend, `05-04-2026` is outside year `2026`, and `07-11-2026` is a Saturday. It also locks the London clock: 21:00 UTC on 5 April 2026 is still tax year 2025, and 23:30 UTC that evening is 6 April 2026.
 
-`src/tax-engine/calculate-tax.spec.ts` locks the three cases in the contract:
+`src/tax-engine/calculate-tax.spec.ts` locks the three cases in the contract, each called with start year `2026`:
 
 - Profit of £20,000: `incomeTaxPence` is `148600`, `class4NationalInsurancePence` is `44580`, `estimatedTaxOwedPence` is `193180`, Class 2 is treated as paid, `assumptions` has length 5, and `disclaimer` matches the whole sentence
 - Profit of `5027025`: Income Tax `754010`, Class 4 `226201`, estimated total `980211`
 - Income `100000`, expenses `250000`: `netProfitPence` is `-150000`, tax is 0, Class 2 is not treated as paid
+
+A call with start year `2027` still uses the 2026 card. `taxYear` is `2027-28`, the tax figures match the £20,000 case, and paragraph 1 says the 2026–27 rates are used because 2027–28 rates are not loaded.
 
 ## Commands you run
 

@@ -4,7 +4,7 @@ This file is the contract every step refers to. Routes have no `/api` prefix. Th
 
 A request that must know the user uses the header `Authorization: Bearer <token>`. No token, an unknown token, or an expired token gets `401` and `message` is `Unauthorized`.
 
-`taxYear=2026` means 6 April 2026 to 5 April 2027 only. Any other value gets `400` and `message` is `Only the 2026-27 tax year is supported`. A date outside this window gets `400` and `message` is `Date is outside the 2026-27 tax year`.
+`taxYear` is the calendar year of 6 April. `taxYear=2026` means 6 April 2026 to 5 April 2027, and any integer year uses the same rule. A supported year runs from the first rate card (2026) through the tax year that contains today's date in `Europe/London`. A value that is not an integer is rejected by `ValidationPipe`, so `message` is an array of strings. An integer outside that range gets `400` and `message` is `Tax year is not supported`. A civil date belongs to the tax year that contains it: on or after 6 April, that calendar year; before 6 April, the previous calendar year. A date whose tax year is outside the supported range gets `400` and `message` is `Date is outside a supported tax year`. Responses name the year as `YYYY-YY`, for example `2026-27`. `periodStart` and `periodEnd` are the window of the requested year, as `DD-MM-YYYY`.
 
 Errors have two shapes.
 
@@ -368,7 +368,7 @@ Year income is the sum of `receivedPence` for every work day in that year. A dat
 
 `GET /tax/summary?taxYear=2026`
 
-The function receives totals that are already summed. It does not receive the list of rows. The year bounds are constants.
+The function receives totals that are already summed, and the `taxYear` start year. It does not receive the list of rows. The window comes from that year: 6 April through 5 April. The band bounds and the percentages come from the rate card for that year. The table below is the 2026 card. A later open year with no card of its own uses the latest card whose start year is not after the requested year.
 
 | Band of taxable profit | Income Tax | Class 4 |
 | --- | --- | --- |
@@ -410,13 +410,15 @@ The response:
 }
 ```
 
-`assumptions` has these five paragraphs, in this order. The characters match, including the dash `–` in `2026–27`.
+`assumptions` has these five paragraphs, in this order. When the requested year has its own card, the characters match, including the dash `–` in `2026–27`. Paragraphs 1, 2, and 5 are built from the card that was used. Paragraphs 3 and 4 stay as written here.
 
 1. `Rates are for England, Wales, and Northern Ireland for 2026–27. Scottish Income Tax is not applied.`
 2. `Trading profit is treated as the user's only income. The personal allowance of £12,570 is applied in full and is not tapered.`
 3. `Income counts when a work day has at least one treatment log, including any guarantee top-up. Expenses count when they are logged. Marking an invoice paid does not change these totals.`
 4. `Student loans, pension contributions, Marriage Allowance, and other reliefs are not applied.`
 5. `Class 2 National Insurance is not included in estimated tax owed. At or above £7,105 it is treated as paid. Below that, voluntary Class 2 is £3.65 a week and is not added here.`
+
+When the requested year is open and has no card of its own, paragraph 1 names both years. For a 2027 request that still uses the 2026 card, paragraph 1 is `Rates are for England, Wales, and Northern Ireland for 2026–27, used because 2027–28 rates are not loaded. Scottish Income Tax is not applied.` Paragraphs 2 and 5 use the amounts on the card that was used.
 
 `PATCH /users/me/tax-set-aside` accepts `{ "taxSetAsidePence": 370000 }`, an integer greater than or equal to 0. It returns `200` as `{ "taxSetAsidePence": 370000 }`.
 
@@ -438,7 +440,7 @@ The response:
 }
 ```
 
-This month and last month are clipped to the tax year. A month's income is the sum of `receivedPence` for the days in that month. `cashflow` is the six most recent calendar months that overlap the tax year, from oldest to newest. `taxYearProgress` is the share of days in the year window that have passed up to today. If today is outside the year, it is 0 or 1 according to which side it fell off. `recent` may have ten rows, mixing treatment rows and expenses, ordered by date from newest to oldest.
+This month and last month are clipped to the tax year that contains today in `Europe/London`. A month's income is the sum of `receivedPence` for the days in that month. `cashflow` is the six most recent calendar months that overlap that tax year, from oldest to newest. `taxYearProgress` is the share of days from 6 April of that year up to today, divided by the number of days in the window. If today is before 6 April 2026, it is `0`. `recent` may have ten rows, mixing treatment rows and expenses, ordered by date from newest to oldest.
 
 ```json
 {
@@ -508,4 +510,4 @@ With no treatment type, write `Default rate` in place of the treatment type name
 
 ## Outside the contract
 
-There is no VAT. Invoices are not emailed. There is no invoice that appears on its own every month. There is no Scottish tax. There is no student loan. There is no mileage. There is no car-cost method. There is no bonus typed onto a row. There is no expense category. There is no tax year other than 2026–27.
+There is no VAT. Invoices are not emailed. There is no invoice that appears on its own every month. There is no Scottish tax. There is no student loan. There is no mileage. There is no car-cost method. There is no bonus typed onto a row. There is no expense category.

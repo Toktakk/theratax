@@ -8,7 +8,7 @@
 6. **The day's money** — The treatment total is the sum of the rows. Money received is the treatment total or that day's guarantee, whichever is higher. Monday to Friday uses the weekday guarantee. Saturday and Sunday use the weekend guarantee. With no row yet, money received is zero, even while the guarantee is shown.
 7. **Expenses and receipts** — Log the date, payee, detail, and amount. Attach one file later when there is a receipt. Income does not require a file.
 8. **Invoice** — Pick a workplace or a client, then one day, one week, or one month. The invoice is taken from the rows in that range. A workplace invoice adds a daily guarantee top-up line when the treatment total is below the floor. A client invoice has no guarantee line. Download the PDF, then mark it paid. Paying does not log the work again.
-9. **Tax** — Profit and the estimate for 2026–27. Income is the money received on each day that has a treatment row, including the guarantee top-up. Expenses are the rows that were logged. Figures already stored are the figures the user typed on this screen.
+9. **Tax** — Profit and the estimate for the tax year that contains today, from 2026–27 onward. Income is the money received on each day that has a treatment row, including the guarantee top-up. Expenses are the rows that were logged. Figures already stored are the figures the user typed on this screen.
 
 The screens are sign in (`/` in `SignInPage.tsx`), register (`/register`), work day (`/work-setting`), dashboard (`/dashboard`), log a treatment (`/log`), income (`/income`), expenses (`/expenses`), invoices (`/invoices`), tax (`/tax`), directory (`/directory`), and settings (`/settings`). The index is [`20_plan_pages.md`](20_plan_pages.md).
 

@@ -60,7 +60,7 @@ Money is an integer number of pence. £20 is `2000` pence. £20,000 is `2_000_00
 
 Civil dates (`occurredOn`, `issuedOn`, `dueOn`, `paidOn`, the invoice period bounds, the work-day date, and the tax-year bounds) are `DD-MM-YYYY` strings. Clock times (`expiresAt`, `createdAt`, `updatedAt`) are ISO 8601. "Today" and the start of the tax year use the date in the `Europe/London` zone. The UK tax year starts on 6 April. A UTC date picks the wrong day around midnight.
 
-`taxYear=2026` means 6 April 2026 to 5 April 2027. This contract accepts only that year. Any other year gets `400`. A date outside this window gets `400` with the message `Date is outside the 2026-27 tax year`.
+`taxYear` is the calendar year of 6 April. `taxYear=2026` means 6 April 2026 to 5 April 2027, and any integer year uses the same rule. A supported year runs from the first rate card (2026) through the tax year that contains today's date in `Europe/London`. An integer outside that range gets `400` and `message` is `Tax year is not supported`. A civil date belongs to the tax year that contains it: on or after 6 April, that calendar year; before 6 April, the previous calendar year. A date whose tax year is outside the supported range gets `400` and `message` is `Date is outside a supported tax year`. A value that is not an integer is still a `ValidationPipe` error.
 
 Responses are JSON of numbers, strings, arrays, or objects. Do not send a `Date` or a `Decimal`.
 

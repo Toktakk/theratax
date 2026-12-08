@@ -20,7 +20,7 @@ Helper sentence: one workplace is used for the whole work day, and you can pick 
 
 If the directory has no workplace, the save button cannot be pressed, and it points at the directory page. The same applies when there is not at least one client.
 
-A date outside the tax year may be sent, so the user sees `Date is outside the 2026-27 tax year` from the API. Do not replace it with another message.
+A date outside a supported tax year may be sent, so the user sees `Date is outside a supported tax year` from the API. Do not replace it with another message.
 
 When the page opens, load the work day for the selected date. If you get `200`, fill in the workplace and the client order. If you get `404`, leave that day's form empty.
 

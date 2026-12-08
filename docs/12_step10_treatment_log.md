@@ -72,7 +72,7 @@ Fill in `assertUnused` for treatment types and extras so it counts `TreatmentLog
 
 `GET /work-days/:date/summary` loads the rows ordered by `clientNumber`, sums `amountPence` into `earnedPence`, sums the minutes, then calls `calculateDayPay`. The response shape follows the contract. `weekend` is the result of `isWeekend`.
 
-`GET /income?taxYear=2026` returns the rows whose work day falls in that year, ordered by day from newest to oldest, then by client number. Any other year gets `400` and the message `Only the 2026-27 tax year is supported`.
+`GET /income?taxYear=2026` returns the rows whose work day falls in that year, ordered by day from newest to oldest, then by client number. A year before 2026, or a year after the tax year that contains today in London, gets `400` and the message `Tax year is not supported`.
 
 The routes live in `src/treatments/treatments.controller.ts`. They use the guard. Put `TreatmentsModule` in `AppModule`.
 

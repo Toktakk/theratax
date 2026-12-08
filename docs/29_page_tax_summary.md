@@ -6,7 +6,7 @@ The API is `GET /tax/summary?taxYear=2026` and `PATCH /users/me/tax-set-aside` f
 
 ## On the screen
 
-Gold line `HMRC estimate`. Heading `Tax summary`. A sentence that this is an estimate for 2026–27.
+Gold line `HMRC estimate`. Heading `Tax summary`. A sentence that this is an estimate for the `taxYear` value in the JSON.
 
 The warning box uses the full `disclaimer` sentence from the API. Do not write a different sentence on screen.
 
@@ -21,7 +21,7 @@ The money-set-aside box:
 - A progress bar of `taxSetAsidePence / estimatedTaxOwedPence`, capped at 100%. If tax is 0, the bar is empty.
 - If the amount set aside is still short, show the gap in pounds, and a sentence to set aside the rest before 31 January 2028.
 
-`How we calculated it` shows income, allowable expenses, net profit, the £12,570 allowance, and taxable profit, from the fields in the JSON. The `assumptions` list shows all five paragraphs in the order the API sent.
+`How we calculated it` shows income, allowable expenses, net profit, the personal allowance named in assumption 2, and taxable profit. The `assumptions` list shows all five paragraphs in the order the API sent.
 
 Key dates are fixed text. They do not come from the formula.
 

@@ -18,7 +18,7 @@ The correct way to sum a day: load the year's treatment rows, group them by work
 
 `taxSetAsidePence` is the number the user typed for how much they have already set aside. It does not enter the tax formula. It only comes back in the summary and is used on the screen.
 
-The dashboard reads today from London. The six months of `cashflow` are the calendar months that overlap the tax year. A month's income is `receivedPence` of the days in that month. `taxYearProgress` is the number of days from `06-04-2026` up to today, divided by the number of days in the whole window. If today is before the window, it is `0`. If today is after the window, it is `1`.
+The dashboard reads today from London. The six months of `cashflow` are the calendar months that overlap the tax year that contains today. A month's income is `receivedPence` of the days in that month. `taxYearProgress` counts from 6 April of that year up to today, divided by the length of that window. If today is before 6 April 2026, it is `0`.
 
 ## Files for this step
 
@@ -37,7 +37,7 @@ Add this field on the public user.
 
 `src/tax-engine/tax-summary.service.ts` may live in the formula folder, because it is the loader and not the formula itself, or put it next to `src/tax-engine/tax-summary.controller.ts` with the service in the same folder. The service sums the totals, then calls `calculateTaxSummary`. Put `taxSetAsidePence` on the object it returns. Do not change the pure function so that it reads the database.
 
-`GET /tax/summary?taxYear=2026` returns `200` in the contract shape. Any other year gets `400`.
+`GET /tax/summary?taxYear=2026` returns `200` in the contract shape. A year before 2026, or a year after the tax year that contains today in London, gets `400` and `message` is `Tax year is not supported`. The service calls `calculateTaxSummary` with the requested start year.
 
 `PATCH /users/me/tax-set-aside` accepts `taxSetAsidePence` as an integer with `@Min(0)`. It returns `200` and `{ "taxSetAsidePence": ... }`.
 
@@ -55,7 +55,7 @@ Year income is at least `10000`. If you also ran the one-minute case, the same d
 GET {{baseUrl}}/tax/summary?taxYear=2026
 ```
 
-`incomePence` must equal the sum of daily `receivedPence`, not the sum of `amountPence` on treatment rows. `netProfitPence` is income minus expenses. Then compare `incomeTaxPence` with the calculator in the step 5 tests by calling the function with these two numbers. A temporary test is not required. If the figures do not match, check the grouping first.
+`incomePence` must equal the sum of daily `receivedPence`, not the sum of `amountPence` on treatment rows. `netProfitPence` is income minus expenses. Then compare `incomeTaxPence` with the calculator in the step 5 tests by calling the function with these two numbers and start year `2026`. A temporary test is not required. If the figures do not match, check the grouping first.
 
 ```text
 PATCH {{baseUrl}}/users/me/tax-set-aside
@@ -73,7 +73,7 @@ Create a work day with no treatment row, then open the summary again. Income mus
 
 `estimatedTaxOwedPence` equals `incomeTaxPence + class4NationalInsurancePence`. Class 2 is not added in.
 
-2024 gets `400` and the message `Only the 2026-27 tax year is supported`.
+2024 gets `400` and the message `Tax year is not supported`.
 
 The dashboard has `receiptsFiled` equal to the number of expenses that have a receipt, and `receiptsTotal` equal to the number of expenses in the year. `today` is `DD-MM-YYYY`.
 

@@ -41,9 +41,9 @@ npx prisma generate
 
 `src/expenses/dto/create-expense.dto.ts` checks `occurredOn` with the same pattern as a work day. `payee` and `detail` are non-empty strings. `amountPence` is an integer with `@Min(1)`.
 
-`src/expenses/expenses.service.ts` uses `isInTaxYear`, then stores the date with the noon-UTC converter from step 9. Someone else's row, or an id that does not exist, gets `404`.
+`src/expenses/expenses.service.ts` uses `isSupportedDate` on the posted date, then stores the date with the noon-UTC converter from step 9. The list uses `isInTaxYear` for the requested year. Someone else's row, or an id that does not exist, gets `404`.
 
-`POST /expenses` returns `201`. `GET /expenses?taxYear=2026` returns the list ordered by day from newest to oldest, then by `id` descending. `GET /expenses/:id` returns one row. Any other year gets `400` and the message `Only the 2026-27 tax year is supported`.
+`POST /expenses` returns `201`. `GET /expenses?taxYear=2026` returns the list ordered by day from newest to oldest, then by `id` descending. `GET /expenses/:id` returns one row. A year before 2026, or a year after the tax year that contains today in London, gets `400` and the message `Tax year is not supported`.
 
 Put `ExpensesModule` in `AppModule`. Every route uses the guard.
 
@@ -73,7 +73,7 @@ Open Emma's row id with Bee's token.
 
 ## What you should see
 
-The first row gets `201` and `hasReceipt` is `false`. The 2026 list includes that row. 2025 gets `400` and the message `Only the 2026-27 tax year is supported`.
+The first row gets `201` and `hasReceipt` is `false`. The 2026 list includes that row. 2025 gets `400` and the message `Tax year is not supported`.
 
 An amount of `0` gets `400` and `message` is an array. Bee gets `404`.
 

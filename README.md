@@ -1,6 +1,6 @@
 # TheraTax
 
-TheraTax is a bookkeeping app for a self-employed massage therapist in the UK. It logs massage income one client at a time on a working day, logs an expense with a receipt when there is a file, issues an invoice from rows already saved, then estimates Income Tax and Class 4 National Insurance for the 2026–27 tax year.
+TheraTax is a bookkeeping app for a self-employed massage therapist in the UK. It logs massage income one client at a time on a working day, logs an expense with a receipt when there is a file, issues an invoice from rows already saved, then estimates Income Tax and Class 4 National Insurance for the tax year that contains today, from 2026–27 onward.
 
 Repository: https://github.com/Toktakk/theratax
 
@@ -16,7 +16,7 @@ The figures are for planning. They are not a tax return and they are not advice.
 6. Money received that day is the treatment total, or that day's guarantee, whichever is higher. Monday to Friday uses the weekday guarantee. Saturday and Sunday use the weekend guarantee. A date with no treatment row does not count the guarantee as income.
 7. Log an expense with a date, a payee, a detail, and an amount. Attach one JPEG, PNG, WebP, or PDF later, at most 10 MiB. The link that opens the file lasts 15 minutes. A later upload replaces the previous file. Income does not take a file.
 8. Issue an invoice to a workplace or a client for one day, one week, or one month, from rows already saved. A workplace invoice adds a guarantee top-up line when that day's treatment total is below the floor. A client invoice has no guarantee line. Download a PDF and mark it paid. Paying does not create a second income row, and it does not change the tax totals.
-9. Read the estimate for 6 April 2026 to 5 April 2027. Income is the money received on each day that has a treatment row, including the guarantee top-up. Expenses count when they are logged. Money already set aside is a figure the user types. It is stored, and it is not part of the estimate.
+9. Read the estimate for the tax year that contains today in London, from 6 April 2026 onward. Income is the money received on each day that has a treatment row, including the guarantee top-up. Expenses count when they are logged. Money already set aside is a figure the user types. It is stored, and it is not part of the estimate.
 
 Money on the API is an integer number of pence. £20 is `2000`. Civil dates are `DD-MM-YYYY` in `Europe/London`. Clock times are ISO 8601.
 
@@ -32,10 +32,10 @@ The client runs at http://localhost:5173.
 | `/work-setting` | Set the date, the workplace, and the clients for that day. |
 | `/dashboard` | This month's totals, tax-year profit, and recent activity. |
 | `/log` | Log a treatment one person at a time. |
-| `/income` | Treatment rows for 2026–27. The guarantee top-up is not a row here. |
+| `/income` | Treatment rows for the requested tax year. The guarantee top-up is not a row here. |
 | `/expenses` | Expenses, and a receipt on a row when there is a file. |
 | `/invoices` | Preview, issue, mark paid, and download a PDF. |
-| `/tax` | Estimated tax for 2026–27, and money already set aside. |
+| `/tax` | Estimated tax for the requested tax year, and money already set aside. |
 | `/directory` | Workplaces, clients, treatment types, guarantees, and extras. |
 | `/settings` | Account, business name, address, and the default hourly rate. |
 
@@ -183,7 +183,7 @@ npm test
 | Important rule | A date with no treatment row | Money received is 0. The guarantee may still be shown as the floor. |
 | Important rule | Upload a JPEG, PNG, WebP, or PDF, then a text file | A complete file up to 10 MiB is stored. Anything else is 400 and the expense row stays. The link lasts 15 minutes. |
 | Bad input | An unknown field, an empty payee, or an amount that is not a positive integer | 400 with the field message. |
-| Bad input | A date outside 6 April 2026 to 5 April 2027, or a tax year other than 2026 | 400. |
+| Bad input | A date in an unsupported tax year, or a tax year before 2026 or after the London current year | 400. |
 | Boundary | Save the same workplace name twice, then open that id as another user | The duplicate is 409. The other user gets 404. |
 | Install | `docker compose up -d`, install, migrate, generate, start the API and the client | `GET /` is `TheraTax. Calm books. Clear mind.` and the client opens at port 5173. |
 
@@ -209,9 +209,9 @@ Handlers load rows and call pure functions for the day's pay, the tax, and the i
 
 ## Tax rules this build uses
 
-The tax year is only 2026–27 (6 April 2026 through 5 April 2027). Any other year is rejected.
+A tax year runs from 6 April to 5 April. Supported years run from 2026 through the tax year that contains today in London. An integer outside that range is rejected. A date in an unsupported year is rejected.
 
-Rates are for England, Wales, and Northern Ireland. Scottish Income Tax is not applied. Trading profit is treated as the only income. The personal allowance is £12,570, applied in full, and it is not tapered.
+The 2026–27 card is for England, Wales, and Northern Ireland. A later year that is already open and has no card of its own uses the latest card loaded, and the estimate says so. Scottish Income Tax is not applied. Trading profit is treated as the only income. On the 2026–27 card the personal allowance is £12,570, applied in full, and it is not tapered.
 
 | Band of taxable profit | Income Tax | Class 4 |
 | --- | --- | --- |
@@ -231,7 +231,7 @@ The locked example is a profit of £20,000 with no expenses: Income Tax £1,486.
 
 ## Out of scope
 
-VAT, emailing an invoice, an invoice that repeats on its own, Scottish tax, student loans, mileage and a car-cost method, a bonus typed on a row, expense categories, and any tax year other than 2026–27.
+VAT, emailing an invoice, an invoice that repeats on its own, Scottish tax, student loans, mileage and a car-cost method, a bonus typed on a row, and expense categories.
 
 ## User stories
 
@@ -243,7 +243,7 @@ VAT, emailing an invoice, an invoice that repeats on its own, Scottish tax, stud
 6. A therapist sees the day's money as the treatment total or that day's guarantee, whichever is higher, and a day with no row stays at zero.
 7. A therapist logs an expense and attaches one JPEG, PNG, WebP, or PDF, so they can open that receipt later from a short-lived link.
 8. A therapist bills a workplace or a client for a day, a week, or a month from rows already saved, downloads the PDF, and marks it paid, so the work is not recorded a second time.
-9. A therapist reads the 2026–27 estimate, so they can plan, knowing the figure is not a tax return.
+9. A therapist reads the estimate for a supported tax year, so they can plan, knowing the figure is not a tax return.
 
 ## Acceptance
 
@@ -252,7 +252,7 @@ VAT, emailing an invoice, an invoice that repeats on its own, Scottish tax, stud
 - With at least one treatment row, money received is the higher of the treatment total and that day's guarantee. With no row, money received is 0.
 - A receipt is a complete JPEG, PNG, WebP, or PDF up to 10 MiB. Any other file is rejected and the expense row stays. The link lasts 15 minutes.
 - An invoice is built from treatment rows already logged for one recipient and one day, week, or month. A workplace bill includes a guarantee top-up when that day is below the floor. A client bill does not. Paying it does not add a treatment row and does not change the tax totals. A second bill for that same recipient and period is rejected.
-- The tax summary accepts 2026–27 only. Income counts when the day has a treatment row, including the top-up. Expenses count when they are logged.
+- The tax summary accepts each year from 2026 through the tax year that contains today in London. Income counts when the day has a treatment row, including the top-up. Expenses count when they are logged.
 
 ## AI and sources
 

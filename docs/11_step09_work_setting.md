@@ -14,7 +14,7 @@ Do not create a treatment row. Do not calculate `receivedPence`. The rule that b
 
 One user can have one row per civil date. The date is stored as `@db.Date`. A repeated `PUT` overwrites the workplace and the list. The order in `clientIds` is `clientNumber`, starting at 1.
 
-Someone else's client or workplace gets `404`. An empty list or a duplicate id gets `400`. A date outside the tax year gets `400` and the message `Date is outside the 2026-27 tax year`. Use `isInTaxYear` from step 5.
+Someone else's client or workplace gets `404`. An empty list or a duplicate id gets `400`. A date whose tax year is outside the supported range gets `400` and the message `Date is outside a supported tax year`. Use `isSupportedDate` from step 5.
 
 Once treatment rows exist, removing a client that is still referenced gets `409` and the message `A saved treatment still uses that client`. This step still has no treatment rows. Write a check function, and have it report that nothing is referenced until the model arrives in the next step. Then put the real query in the same function. Do not copy the rule into the controller.
 
@@ -99,7 +99,7 @@ The first call gets `200`, and the first client has `clientNumber` `1`. The seco
 docker compose exec postgres psql -U theratax -d theratax_dev -c 'SELECT COUNT(*) FROM "WorkDay"'
 ```
 
-1 January 2026 gets `400` and the message `Date is outside the 2026-27 tax year`.
+1 January 2026 gets `400` and the message `Date is outside a supported tax year`.
 
 Bee gets `404` when using Emma's workplace id. An empty list gets `400` and `message` is an array.
 
