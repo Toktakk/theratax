@@ -11,6 +11,7 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
+import { toPublicUser, type PublicUser } from './public-user.js';
 
 function newToken(): string {
   return randomBytes(32).toString('hex');
@@ -20,10 +21,10 @@ function expiry(days: number): Date {
   return new Date(Date.now() + days * 24 * 60 * 60 * 1000);
 }
 
-type PublicUser = { id: number; email: string; name: string };
+type SessionUser = { id: number; email: string; name: string };
 
 type SessionResponse = {
-  user: PublicUser;
+  user: SessionUser;
   accessToken: string;
   expiresAt: string;
 };
@@ -33,7 +34,7 @@ export class AuthService {
   constructor(private readonly prisma: PrismaService) {}
 
   private async openSession(
-    user: PublicUser,
+    user: SessionUser,
     days: number,
   ): Promise<SessionResponse> {
     const accessToken = newToken();
@@ -139,7 +140,7 @@ export class AuthService {
     return { ok: true };
   }
 
-  async userForToken(token: string): Promise<PublicUser | null> {
+  async userForToken(token: string): Promise<SessionUser | null> {
     const session = await this.prisma.session.findUnique({
       where: { token },
       include: { user: true },
@@ -154,11 +155,10 @@ export class AuthService {
   async me(userId: number): Promise<PublicUser> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, email: true, name: true },
     });
     if (!user) {
       throw new UnauthorizedException('Unauthorized');
     }
-    return user;
+    return toPublicUser(user);
   }
 }
