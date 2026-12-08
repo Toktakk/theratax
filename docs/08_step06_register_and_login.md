@@ -2,8 +2,6 @@
 
 Map: [Build plan](02_project_plans.md) Previous: [Step 5](07_step05_day_pay_and_tax.md) Next: [Step 7 — Business settings](09_step07_business_settings.md)
 
-**Pass this step, then continue.** [Step 7](09_step07_business_settings.md) saves the business name, address, and the default rate.
-
 ## Why this step comes first
 
 This is the first set of product routes. Every route after this must know which user it is. The token lives here, not in a domain that does not exist yet.

@@ -2,8 +2,6 @@
 
 Index: [Screen plan](20_plan_pages.md). Route `/expenses`. File `client/src/pages/ExpensesPage.tsx`.
 
-**Pass this step, then continue.** [Invoices](28_page_invoices.md) issues an invoice and downloads the PDF at `/invoices`.
-
 The API is `POST /expenses`, `GET /expenses?taxYear=2026`, `POST /expenses/:id/receipt`, and `GET /expenses/:id/receipt`.
 
 ## On the screen

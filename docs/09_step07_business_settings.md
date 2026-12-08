@@ -2,8 +2,6 @@
 
 Map: [Build plan](02_project_plans.md) Previous: [Step 6](08_step06_register_and_login.md) Next: [Step 8 — Directory](10_step08_directory.md)
 
-**Pass this step, then continue.** [Step 8](10_step08_directory.md) saves workplaces, clients, treatment types, guarantees, and extras.
-
 ## Why this step comes first
 
 An invoice needs a name and an address on the header. The default rate has to exist before a treatment is logged without a treatment type. All three belong to the account, not to a work day.

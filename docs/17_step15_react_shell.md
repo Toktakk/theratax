@@ -2,8 +2,6 @@
 
 Map: [Build plan](02_project_plans.md) Previous: [Step 14](16_step14_invoices_and_pdf.md) Page index: [Screen plan](20_plan_pages.md)
 
-**Pass this step, then continue.** Open the [screen plan](20_plan_pages.md) and do one page at a time.
-
 ## Why this step comes first
 
 The API is complete. This shell proves that the browser can talk to port 3000, and that the menu matches the user path. Each page's fields live in that page's file. This step does not finish every form.

@@ -1,7 +1,5 @@
 # TheraTax HTTP contract
 
-**Pass this step, then continue.** The build order is the [build plan](02_project_plans.md). [Step 1](03_step01_understand_the_running_app.md) is where the app starts.
-
 This file is the contract every step refers to. Routes have no `/api` prefix. The port is `3000`. Money is an integer number of pence. Civil dates are `DD-MM-YYYY`. Clock times are ISO 8601.
 
 A request that must know the user uses the header `Authorization: Bearer <token>`. No token, an unknown token, or an expired token gets `401` and `message` is `Unauthorized`.

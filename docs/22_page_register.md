@@ -2,8 +2,6 @@
 
 Index: [Screen plan](20_plan_pages.md). Route `/register`. File `client/src/pages/RegisterPage.tsx`.
 
-**Pass this step, then continue.** [Work day](23_page_work_setting.md) picks the date, workplace, and clients at `/work-setting`.
-
 Use the same left column as the sign-in page. The heading on the right is `Create your account`.
 
 ## Fields

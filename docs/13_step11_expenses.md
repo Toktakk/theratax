@@ -2,8 +2,6 @@
 
 Map: [Build plan](02_project_plans.md) Previous: [Step 10](12_step10_treatment_log.md) Next: [Step 12 — Receipts](14_step12_receipts.md)
 
-**Pass this step, then continue.** [Step 12](14_step12_receipts.md) attaches one file, then hands out a 15-minute link.
-
 ## Why this step comes first
 
 Tax needs both income and expenses. An expense counts when it is logged. It does not wait for a receipt, and it does not wait for an invoice. The file is a second request in the next step.

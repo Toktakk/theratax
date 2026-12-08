@@ -2,8 +2,6 @@
 
 Index: [Screen plan](20_plan_pages.md). Route `/directory`. File `client/src/pages/DirectoryPage.tsx`.
 
-**Pass this step, then continue.** [Business settings](31_page_business_settings.md) edits the name, address, and default rate at `/settings`.
-
 The API is the directory group of routes from [step 8](10_step08_directory.md). Load once from `GET /directory`, then load again after create, edit, or delete.
 
 ## On the screen

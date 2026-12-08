@@ -2,8 +2,6 @@
 
 Map: [Build plan](02_project_plans.md) Previous: [Step 11](13_step11_expenses.md) Next: [Step 13 — Tax summary](15_step13_tax_summary.md)
 
-**Pass this step, then continue.** [Step 13](15_step13_tax_summary.md) loads the year's totals, then calls the tax function.
-
 ## Why this step comes first
 
 A receipt is a file, not a money column. The bytes live in MinIO. The Postgres row remembers only the type, the size, and the key. The link in the response lasts 15 minutes, so it is not stored on the table.

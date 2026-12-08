@@ -2,8 +2,6 @@
 
 Map: [Build plan](02_project_plans.md) Previous: [Step 8](10_step08_directory.md) Next: [Step 10 — Treatment log](12_step10_treatment_log.md)
 
-**Pass this step, then continue.** [Step 10](12_step10_treatment_log.md) logs one person at a time, and the day's received total.
-
 ## Why this step comes first
 
 One treatment is tied to one day and one workplace. The client number is not a name typed again. It is the position in the list chosen for that day. If there is no work day yet, step 10 has nowhere to put a row.

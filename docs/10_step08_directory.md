@@ -2,8 +2,6 @@
 
 Map: [Build plan](02_project_plans.md) Previous: [Step 7](09_step07_business_settings.md) Next: [Step 9 — Work day](11_step09_work_setting.md)
 
-**Pass this step, then continue.** [Step 9](11_step09_work_setting.md) saves one day, one workplace, and several clients in order.
-
 ## Why this step comes first
 
 A work day refers to a workplace and a client by id. A treatment row refers to a treatment type and an extra by id. If the directory does not exist yet, there is nothing to pick, and the rate gets typed again on every row.

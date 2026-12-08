@@ -2,8 +2,6 @@
 
 Index: [Screen plan](20_plan_pages.md). Route `/log`. File `client/src/pages/AddTransactionPage.tsx`.
 
-**Pass this step, then continue.** [Income](26_page_income.md) lists the year's income at `/income`.
-
 The API is `GET /work-days/:date/summary` and `POST /work-days/:date/logs`. The date comes from the `date` query. If it is missing, use today in London.
 
 ## On the screen

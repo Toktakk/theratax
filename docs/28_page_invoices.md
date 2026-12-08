@@ -2,8 +2,6 @@
 
 Index: [Screen plan](20_plan_pages.md). Route `/invoices`. File `client/src/pages/InvoicesPage.tsx`.
 
-**Pass this step, then continue.** [Tax summary](29_page_tax_summary.md) shows the year's estimate at `/tax`.
-
 The API is the `/invoices` set from [step 14](16_step14_invoices_and_pdf.md). The recipient list comes from `GET /directory`.
 
 ## On the screen

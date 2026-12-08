@@ -2,8 +2,6 @@
 
 Index: [Screen plan](20_plan_pages.md). Route `/work-setting`. File `client/src/pages/WorkSettingPage.tsx`.
 
-**Pass this step, then continue.** [Dashboard](24_page_dashboard.md) shows this month's figures at `/dashboard`.
-
 The API is `PUT /work-days`, `GET /work-days?date=`, and `GET /directory` from steps 8 and 9.
 
 ## On the screen

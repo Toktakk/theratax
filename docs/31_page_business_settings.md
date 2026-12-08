@@ -2,8 +2,6 @@
 
 Index: [Screen plan](20_plan_pages.md). Route `/settings`. File `client/src/pages/BusinessSettingsPage.tsx`.
 
-**Pass this step, then continue.** The [screen plan](20_plan_pages.md) is finished. Every page file has been opened.
-
 The API is `GET /users/me` and `PATCH /users/me/business` from [step 7](09_step07_business_settings.md). The sign-out button is already on the shell from step 15. This page does not need a second button, unless the sidebar on a narrow screen hides that button. In that case, put a sign-out button at the end of the form that calls the same function.
 
 ## On the screen

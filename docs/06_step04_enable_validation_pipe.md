@@ -2,8 +2,6 @@
 
 Map: [Build plan](02_project_plans.md) Previous: [Step 3](05_step03_add_prisma.md) Next: [Step 5 — Day pay and tax](07_step05_day_pay_and_tax.md)
 
-**Pass this step, then continue.** [Step 5](07_step05_day_pay_and_tax.md) locks day pay and tax with tests. There is still no HTTP route.
-
 ## Why this step comes first
 
 Every body after this relies on the same pipe. If you have not yet seen it reject an unknown field, that failure gets mixed up with domain errors in step 6.

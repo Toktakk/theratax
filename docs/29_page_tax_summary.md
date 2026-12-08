@@ -2,8 +2,6 @@
 
 Index: [Screen plan](20_plan_pages.md). Route `/tax`. File `client/src/pages/TaxSummaryPage.tsx`.
 
-**Pass this step, then continue.** [Directory](30_page_directory.md) keeps workplaces, clients, and rates at `/directory`.
-
 The API is `GET /tax/summary?taxYear=2026` and `PATCH /users/me/tax-set-aside` from [step 13](15_step13_tax_summary.md).
 
 ## On the screen
