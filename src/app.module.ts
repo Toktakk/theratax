@@ -5,9 +5,16 @@ import { AuthModule } from './auth/auth.module.js';
 import { BusinessModule } from './business/business.module.js';
 import { DirectoryModule } from './directory/directory.module.ts';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { WorkDaysModule } from './work-days/work-days.module.js';
 
 @Module({
-  imports: [PrismaModule, AuthModule, BusinessModule, DirectoryModule],
+  imports: [
+    PrismaModule,
+    AuthModule,
+    BusinessModule,
+    DirectoryModule,
+    WorkDaysModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

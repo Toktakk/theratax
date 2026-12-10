@@ -1,0 +1,187 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import type { Prisma } from '../generated/prisma/client.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { isSupportedDate } from '../tax-engine/tax-year.js';
+import { civilDateToNoonUtc, noonUtcToCivilDate } from './dates.js';
+import type { PutWorkDayDto } from './dto/put-work-day.dto.js';
+
+type NamedRow = { id: number; name: string };
+
+type WorkDayClientRow = {
+  clientNumber: number;
+  id: number;
+  name: string;
+};
+
+type WorkDayResponse = {
+  occurredOn: string;
+  workplace: NamedRow;
+  clients: WorkDayClientRow[];
+};
+
+function clientsInOrder(
+  clientIds: number[],
+  rows: NamedRow[],
+): WorkDayClientRow[] {
+  return clientIds.map((clientId, index) => {
+    const row = rows.find((client) => client.id === clientId);
+    if (!row) {
+      throw new NotFoundException();
+    }
+    return {
+      clientNumber: index + 1,
+      id: row.id,
+      name: row.name,
+    };
+  });
+}
+
+@Injectable()
+export class WorkDaysService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async save(userId: number, dto: PutWorkDayDto): Promise<WorkDayResponse> {
+    if (!isSupportedDate(dto.occurredOn)) {
+      throw new BadRequestException('Date is outside a supported tax year');
+    }
+    if (new Set(dto.clientIds).size !== dto.clientIds.length) {
+      throw new BadRequestException('A client id is listed more than once');
+    }
+
+    const occurredOn = civilDateToNoonUtc(dto.occurredOn);
+
+    return this.prisma.$transaction(async (tx) => {
+      const workplace = await tx.workplace.findFirst({
+        where: { id: dto.workplaceId, userId },
+        select: { id: true, name: true },
+      });
+      if (!workplace) {
+        throw new NotFoundException();
+      }
+
+      const ownedClients = await tx.client.findMany({
+        where: { userId, id: { in: dto.clientIds } },
+        select: { id: true, name: true },
+      });
+      if (ownedClients.length !== dto.clientIds.length) {
+        throw new NotFoundException();
+      }
+
+      const existing = await tx.workDay.findUnique({
+        where: { userId_occurredOn: { userId, occurredOn } },
+        select: { id: true },
+      });
+
+      let workDayId: number;
+      if (existing) {
+        await this.assertInvoiceAllowsEdit(tx, existing.id);
+        const blocked = await this.clientsRemovedWhileReferenced(
+          tx,
+          existing.id,
+          dto.clientIds,
+        );
+        if (blocked.length > 0) {
+          throw new ConflictException(
+            'A saved treatment still uses that client',
+          );
+        }
+        await tx.workDay.update({
+          where: { id: existing.id },
+          data: { workplaceId: workplace.id },
+        });
+        await tx.workDayClient.deleteMany({
+          where: { workDayId: existing.id },
+        });
+        workDayId = existing.id;
+      } else {
+        const created = await tx.workDay.create({
+          data: { occurredOn, userId, workplaceId: workplace.id },
+          select: { id: true },
+        });
+        workDayId = created.id;
+      }
+
+      await tx.workDayClient.createMany({
+        data: dto.clientIds.map((clientId, index) => ({
+          workDayId,
+          clientId,
+          clientNumber: index + 1,
+        })),
+      });
+
+      return {
+        occurredOn: noonUtcToCivilDate(occurredOn),
+        workplace,
+        clients: clientsInOrder(dto.clientIds, ownedClients),
+      };
+    });
+  }
+
+  async findByDate(userId: number, date: string): Promise<WorkDayResponse> {
+    const occurredOn = civilDateToNoonUtc(date);
+    const day = await this.prisma.workDay.findUnique({
+      where: { userId_occurredOn: { userId, occurredOn } },
+      select: {
+        occurredOn: true,
+        workplace: { select: { id: true, name: true } },
+        clients: {
+          orderBy: { clientNumber: 'asc' },
+          select: {
+            clientNumber: true,
+            client: { select: { id: true, name: true } },
+          },
+        },
+      },
+    });
+    if (!day) {
+      throw new NotFoundException('Work day was not found');
+    }
+    return {
+      occurredOn: noonUtcToCivilDate(day.occurredOn),
+      workplace: day.workplace,
+      clients: day.clients.map((link) => ({
+        clientNumber: link.clientNumber,
+        id: link.client.id,
+        name: link.client.name,
+      })),
+    };
+  }
+
+  private assertInvoiceAllowsEdit(
+    tx: Prisma.TransactionClient,
+    workDayId: number,
+  ): Promise<void> {
+    // The invoice check is filled in at step 14.
+    void tx;
+    void workDayId;
+    return Promise.resolve();
+  }
+
+  /**
+   * TreatmentLog is not a model yet, so nothing is referenced.
+   * Step 10 puts the real query in this function.
+   */
+  private async clientsRemovedWhileReferenced(
+    tx: Prisma.TransactionClient,
+    workDayId: number,
+    nextClientIds: number[],
+  ): Promise<number[]> {
+    const current = await tx.workDayClient.findMany({
+      where: { workDayId },
+      select: { clientId: true },
+    });
+    const next = new Set(nextClientIds);
+    const removedIds = current
+      .map((row) => row.clientId)
+      .filter((clientId) => !next.has(clientId));
+    if (removedIds.length === 0) {
+      return [];
+    }
+    return [];
+  }
+}

@@ -27,6 +27,7 @@ model User {
   clients                Client[]
   treatmentTypes         TreatmentType[]
   additionalFees         AdditionalFee[]
+  workDays               WorkDay[]
 }
 
 model Session {
@@ -47,19 +48,21 @@ model PasswordReset {
 }
 
 model Workplace {
-  id     Int    @id @default(autoincrement())
-  name   String
-  userId Int
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id       Int       @id @default(autoincrement())
+  name     String
+  userId   Int
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workDays WorkDay[]
 
   @@unique([userId, name])
 }
 
 model Client {
-  id     Int    @id @default(autoincrement())
-  name   String
-  userId Int
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id             Int             @id @default(autoincrement())
+  name           String
+  userId         Int
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workDayClients WorkDayClient[]
 
   @@unique([userId, name])
 }
@@ -82,4 +85,27 @@ model AdditionalFee {
   user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, name])
+}
+
+model WorkDay {
+  id          Int             @id @default(autoincrement())
+  occurredOn  DateTime        @db.Date
+  userId      Int
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workplaceId Int
+  workplace   Workplace       @relation(fields: [workplaceId], references: [id])
+  clients     WorkDayClient[]
+
+  @@unique([userId, occurredOn])
+}
+
+model WorkDayClient {
+  workDayId    Int
+  clientId     Int
+  clientNumber Int
+  workDay      WorkDay @relation(fields: [workDayId], references: [id], onDelete: Cascade)
+  client       Client  @relation(fields: [clientId], references: [id])
+
+  @@id([workDayId, clientId])
+  @@unique([workDayId, clientNumber])
 }

@@ -21,7 +21,7 @@ type NamedRow = { id: number; name: string };
 
 type DirectoryKind = 'workplace' | 'client' | 'treatmentType' | 'additionalFee';
 
-type MissingModel = 'WorkDay' | 'WorkDayClient' | 'TreatmentLog';
+type MissingModel = 'TreatmentLog';
 
 type PayRules = {
   weekdayGuaranteePence: number;
@@ -365,22 +365,25 @@ export class DirectoryService {
   }
 
   /**
-   * WorkDay, WorkDayClient, and TreatmentLog are not models yet.
+   * TreatmentLog is not a model yet.
    * The count stays 0 only because that table has not been created.
-   * Step 9 puts the WorkDay and WorkDayClient counts in this method.
    * Step 10 puts the TreatmentLog counts in this method.
    */
   private async assertUnused(kind: DirectoryKind, id: number): Promise<void> {
     switch (kind) {
       case 'workplace': {
-        const used = await this.skipUntilModelExists('WorkDay', id);
+        const used = await this.prisma.workDay.count({
+          where: { workplaceId: id },
+        });
         if (used > 0) {
           throw new ConflictException('Workplace is used by a work day');
         }
         return;
       }
       case 'client': {
-        const onWorkDay = await this.skipUntilModelExists('WorkDayClient', id);
+        const onWorkDay = await this.prisma.workDayClient.count({
+          where: { clientId: id },
+        });
         const onLog = await this.skipUntilModelExists('TreatmentLog', id);
         if (onWorkDay > 0 || onLog > 0) {
           throw new ConflictException('Client is used by a work day');
