@@ -21,8 +21,6 @@ type NamedRow = { id: number; name: string };
 
 type DirectoryKind = 'workplace' | 'client' | 'treatmentType' | 'additionalFee';
 
-type MissingModel = 'TreatmentLog';
-
 type PayRules = {
   weekdayGuaranteePence: number;
   weekendGuaranteePence: number;
@@ -364,11 +362,6 @@ export class DirectoryService {
     }
   }
 
-  /**
-   * TreatmentLog is not a model yet.
-   * The count stays 0 only because that table has not been created.
-   * Step 10 puts the TreatmentLog counts in this method.
-   */
   private async assertUnused(kind: DirectoryKind, id: number): Promise<void> {
     switch (kind) {
       case 'workplace': {
@@ -384,40 +377,32 @@ export class DirectoryService {
         const onWorkDay = await this.prisma.workDayClient.count({
           where: { clientId: id },
         });
-        const onLog = await this.skipUntilModelExists('TreatmentLog', id);
+        const onLog = await this.prisma.treatmentLog.count({
+          where: { clientId: id },
+        });
         if (onWorkDay > 0 || onLog > 0) {
           throw new ConflictException('Client is used by a work day');
         }
         return;
       }
       case 'treatmentType': {
-        const used = await this.skipUntilModelExists('TreatmentLog', id);
+        const used = await this.prisma.treatmentLog.count({
+          where: { treatmentTypeId: id },
+        });
         if (used > 0) {
           throw new ConflictException('Treatment type is used by a log');
         }
         return;
       }
       case 'additionalFee': {
-        const used = await this.skipUntilModelExists('TreatmentLog', id);
+        const used = await this.prisma.treatmentLog.count({
+          where: { additionalFeeId: id },
+        });
         if (used > 0) {
           throw new ConflictException('Additional fee is used by a log');
         }
         return;
       }
     }
-  }
-
-  /**
-   * `model` is not in the schema, so no row can refer to `id` yet.
-   * Replace this call with a count of that model when the step creates it.
-   * Client treatment rows use the same 409 message as a work-day link.
-   */
-  private skipUntilModelExists(
-    model: MissingModel,
-    id: number,
-  ): Promise<number> {
-    void model;
-    void id;
-    return Promise.resolve(0);
   }
 }

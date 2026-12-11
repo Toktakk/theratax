@@ -1,0 +1,276 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { calculateDayPay } from '../tax-engine/day-pay.js';
+import { treatmentBasePence } from '../tax-engine/treatment-amount.js';
+import {
+  isSupportedTaxYear,
+  isWeekend,
+  taxYearWindow,
+} from '../tax-engine/tax-year.js';
+import { civilDateToNoonUtc, noonUtcToCivilDate } from '../work-days/dates.js';
+import type { CreateTreatmentLogDto } from './dto/create-treatment-log.dto.js';
+
+const treatmentLogSelect = {
+  id: true,
+  clientNumber: true,
+  hours: true,
+  minutes: true,
+  basePence: true,
+  feePence: true,
+  amountPence: true,
+  client: { select: { id: true, name: true } },
+  treatmentType: {
+    select: { id: true, name: true, hourlyRatePence: true },
+  },
+  additionalFee: {
+    select: { id: true, name: true, amountPence: true },
+  },
+  workDay: {
+    select: {
+      occurredOn: true,
+      workplace: { select: { id: true, name: true } },
+    },
+  },
+} as const;
+
+type NamedRow = { id: number; name: string };
+
+type TreatmentLogRow = {
+  id: number;
+  clientNumber: number;
+  hours: number;
+  minutes: number;
+  basePence: number;
+  feePence: number;
+  amountPence: number;
+  client: NamedRow;
+  treatmentType: (NamedRow & { hourlyRatePence: number }) | null;
+  additionalFee: (NamedRow & { amountPence: number }) | null;
+  workDay: {
+    occurredOn: Date;
+    workplace: NamedRow;
+  };
+};
+
+function isUniqueViolation(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    error.code === 'P2002'
+  );
+}
+
+function toTreatmentLog(row: TreatmentLogRow) {
+  return {
+    id: row.id,
+    occurredOn: noonUtcToCivilDate(row.workDay.occurredOn),
+    clientNumber: row.clientNumber,
+    client: row.client,
+    workplace: row.workDay.workplace,
+    treatmentType: row.treatmentType,
+    additionalFee: row.additionalFee,
+    hours: row.hours,
+    minutes: row.minutes,
+    basePence: row.basePence,
+    feePence: row.feePence,
+    amountPence: row.amountPence,
+  };
+}
+
+@Injectable()
+export class TreatmentsService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(userId: number, date: string, dto: CreateTreatmentLogDto) {
+    const workDay = await this.findWorkDay(userId, date);
+    const link = await this.prisma.workDayClient.findUnique({
+      where: {
+        workDayId_clientNumber: {
+          workDayId: workDay.id,
+          clientNumber: dto.clientNumber,
+        },
+      },
+      select: { clientId: true },
+    });
+    if (!link) {
+      throw new BadRequestException('Client number is not on this work day');
+    }
+
+    const existing = await this.prisma.treatmentLog.findUnique({
+      where: {
+        workDayId_clientNumber: {
+          workDayId: workDay.id,
+          clientNumber: dto.clientNumber,
+        },
+      },
+      select: { id: true },
+    });
+    if (existing) {
+      throw new ConflictException('That client number is already logged');
+    }
+
+    const hourlyRatePence = await this.hourlyRatePence(
+      userId,
+      dto.treatmentTypeId,
+      workDay.user.defaultHourlyRatePence,
+    );
+    const feePence = await this.feePence(userId, dto.additionalFeeId);
+    if (dto.hours * 60 + dto.minutes === 0) {
+      throw new BadRequestException('Treatment time is empty');
+    }
+
+    const basePence = treatmentBasePence(
+      hourlyRatePence,
+      dto.hours,
+      dto.minutes,
+    );
+    try {
+      const created = await this.prisma.treatmentLog.create({
+        data: {
+          hours: dto.hours,
+          minutes: dto.minutes,
+          basePence,
+          feePence,
+          amountPence: basePence + feePence,
+          clientNumber: dto.clientNumber,
+          userId,
+          workDayId: workDay.id,
+          clientId: link.clientId,
+          treatmentTypeId: dto.treatmentTypeId ?? null,
+          additionalFeeId: dto.additionalFeeId ?? null,
+        },
+        select: treatmentLogSelect,
+      });
+      return toTreatmentLog(created);
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictException('That client number is already logged');
+      }
+      throw error;
+    }
+  }
+
+  async summary(userId: number, date: string) {
+    const workDay = await this.findWorkDay(userId, date);
+    const logs = await this.prisma.treatmentLog.findMany({
+      where: { workDayId: workDay.id, userId },
+      orderBy: { clientNumber: 'asc' },
+      select: treatmentLogSelect,
+    });
+    const earnedPence = logs.reduce((sum, log) => sum + log.amountPence, 0);
+    const massageMinutes = logs.reduce(
+      (sum, log) => sum + log.hours * 60 + log.minutes,
+      0,
+    );
+    const occurredOn = noonUtcToCivilDate(workDay.occurredOn);
+    const weekend = isWeekend(occurredOn);
+    const pay = calculateDayPay({
+      earnedPence,
+      logCount: logs.length,
+      weekend,
+      weekdayGuaranteePence: workDay.user.weekdayGuaranteePence,
+      weekendGuaranteePence: workDay.user.weekendGuaranteePence,
+    });
+    return {
+      occurredOn,
+      weekend,
+      logs: logs.map((log) => toTreatmentLog(log)),
+      earnedPence,
+      guaranteePence: pay.guaranteePence,
+      receivedPence: pay.receivedPence,
+      topUpPence: pay.topUpPence,
+      massageMinutes,
+    };
+  }
+
+  async income(userId: number, taxYear: number) {
+    if (!isSupportedTaxYear(taxYear)) {
+      throw new BadRequestException('Tax year is not supported');
+    }
+    const window = taxYearWindow(taxYear);
+    const rows = await this.prisma.treatmentLog.findMany({
+      where: {
+        userId,
+        workDay: {
+          occurredOn: {
+            gte: civilDateToNoonUtc(window.periodStart),
+            lte: civilDateToNoonUtc(window.periodEnd),
+          },
+        },
+      },
+      select: treatmentLogSelect,
+      orderBy: [{ workDay: { occurredOn: 'desc' } }, { clientNumber: 'asc' }],
+    });
+    return {
+      taxYear: window.label,
+      rows: rows.map((row) => toTreatmentLog(row)),
+    };
+  }
+
+  private async findWorkDay(userId: number, date: string) {
+    const workDay = await this.prisma.workDay.findUnique({
+      where: {
+        userId_occurredOn: {
+          userId,
+          occurredOn: civilDateToNoonUtc(date),
+        },
+      },
+      select: {
+        id: true,
+        occurredOn: true,
+        user: {
+          select: {
+            defaultHourlyRatePence: true,
+            weekdayGuaranteePence: true,
+            weekendGuaranteePence: true,
+          },
+        },
+      },
+    });
+    if (!workDay) {
+      throw new NotFoundException('Work day was not found');
+    }
+    return workDay;
+  }
+
+  private async hourlyRatePence(
+    userId: number,
+    treatmentTypeId: number | null | undefined,
+    defaultHourlyRatePence: number,
+  ): Promise<number> {
+    if (treatmentTypeId == null) {
+      return defaultHourlyRatePence;
+    }
+    const treatmentType = await this.prisma.treatmentType.findFirst({
+      where: { id: treatmentTypeId, userId },
+      select: { hourlyRatePence: true },
+    });
+    if (!treatmentType) {
+      throw new NotFoundException();
+    }
+    return treatmentType.hourlyRatePence;
+  }
+
+  private async feePence(
+    userId: number,
+    additionalFeeId: number | null | undefined,
+  ): Promise<number> {
+    if (additionalFeeId == null) {
+      return 0;
+    }
+    const additionalFee = await this.prisma.additionalFee.findFirst({
+      where: { id: additionalFeeId, userId },
+      select: { amountPence: true },
+    });
+    if (!additionalFee) {
+      throw new NotFoundException();
+    }
+    return additionalFee.amountPence;
+  }
+}

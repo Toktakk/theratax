@@ -162,10 +162,6 @@ export class WorkDaysService {
     return Promise.resolve();
   }
 
-  /**
-   * TreatmentLog is not a model yet, so nothing is referenced.
-   * Step 10 puts the real query in this function.
-   */
   private async clientsRemovedWhileReferenced(
     tx: Prisma.TransactionClient,
     workDayId: number,
@@ -182,6 +178,10 @@ export class WorkDaysService {
     if (removedIds.length === 0) {
       return [];
     }
-    return [];
+    const referenced = await tx.treatmentLog.findMany({
+      where: { workDayId, clientId: { in: removedIds } },
+      select: { clientId: true },
+    });
+    return referenced.map((row) => row.clientId);
   }
 }
