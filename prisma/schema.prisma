@@ -29,6 +29,7 @@ model User {
   additionalFees         AdditionalFee[]
   workDays               WorkDay[]
   treatmentLogs          TreatmentLog[]
+  expenses               Expense[]
 }
 
 model Session {
@@ -136,4 +137,16 @@ model TreatmentLog {
 
   @@unique([workDayId, clientNumber])
   @@index([userId, workDayId])
+}
+
+model Expense {
+  id          Int      @id @default(autoincrement())
+  occurredOn  DateTime @db.Date
+  payee       String
+  detail      String
+  amountPence Int
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, occurredOn])
 }

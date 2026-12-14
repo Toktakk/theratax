@@ -4,6 +4,7 @@ import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { BusinessModule } from './business/business.module.js';
 import { DirectoryModule } from './directory/directory.module.ts';
+import { ExpensesModule } from './expenses/expenses.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { TreatmentsModule } from './treatments/treatments.module.js';
 import { WorkDaysModule } from './work-days/work-days.module.js';
@@ -16,6 +17,7 @@ import { WorkDaysModule } from './work-days/work-days.module.js';
     DirectoryModule,
     WorkDaysModule,
     TreatmentsModule,
+    ExpensesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
