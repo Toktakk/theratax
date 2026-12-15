@@ -152,14 +152,47 @@ export class WorkDaysService {
     };
   }
 
-  private assertInvoiceAllowsEdit(
+  private async assertInvoiceAllowsEdit(
     tx: Prisma.TransactionClient,
     workDayId: number,
   ): Promise<void> {
-    // The invoice check is filled in at step 14.
-    void tx;
-    void workDayId;
-    return Promise.resolve();
+    const day = await tx.workDay.findUnique({
+      where: { id: workDayId },
+      select: {
+        userId: true,
+        occurredOn: true,
+        workplaceId: true,
+        treatmentLogs: { select: { clientId: true } },
+      },
+    });
+    if (!day) {
+      return;
+    }
+    const occurredOn = civilDateToNoonUtc(noonUtcToCivilDate(day.occurredOn));
+    const clientIds = [
+      ...new Set(day.treatmentLogs.map((log) => log.clientId)),
+    ];
+    const recipient: Prisma.InvoiceWhereInput[] = [
+      { recipientType: 'workplace', recipientId: day.workplaceId },
+    ];
+    if (clientIds.length > 0) {
+      recipient.push({
+        recipientType: 'client',
+        recipientId: { in: clientIds },
+      });
+    }
+    const invoice = await tx.invoice.findFirst({
+      where: {
+        userId: day.userId,
+        periodStart: { lte: occurredOn },
+        periodEnd: { gte: occurredOn },
+        OR: recipient,
+      },
+      select: { id: true },
+    });
+    if (invoice) {
+      throw new ConflictException('That day is already on an invoice');
+    }
   }
 
   private async clientsRemovedWhileReferenced(

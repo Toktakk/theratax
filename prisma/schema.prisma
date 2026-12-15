@@ -31,6 +31,17 @@ model User {
   workDays               WorkDay[]
   treatmentLogs          TreatmentLog[]
   expenses               Expense[]
+  invoices               Invoice[]
+}
+
+enum InvoiceRecipientType {
+  workplace
+  client
+}
+
+enum InvoiceStatus {
+  sent
+  paid
 }
 
 model Session {
@@ -159,4 +170,35 @@ model Receipt {
   byteSize    Int
   storageKey  String
   expense     Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+}
+
+model Invoice {
+  id            Int                  @id @default(autoincrement())
+  number        String
+  recipientType InvoiceRecipientType
+  recipientId   Int
+  recipientName String
+  periodStart   DateTime             @db.Date
+  periodEnd     DateTime             @db.Date
+  issuedOn      DateTime             @db.Date
+  dueOn         DateTime             @db.Date
+  paidOn        DateTime?            @db.Date
+  status        InvoiceStatus        @default(sent)
+  amountPence   Int
+  userId        Int
+  user          User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lines         InvoiceLine[]
+
+  @@unique([userId, number])
+  @@unique([userId, recipientType, recipientId, periodStart, periodEnd])
+}
+
+model InvoiceLine {
+  id          Int      @id @default(autoincrement())
+  position    Int
+  description String
+  occurredOn  DateTime @db.Date
+  amountPence Int
+  invoiceId   Int
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
 }
