@@ -10,6 +10,7 @@ export type PublicUser = {
   defaultHourlyRatePence: number;
   weekdayGuaranteePence: number;
   weekendGuaranteePence: number;
+  taxSetAsidePence: number;
 };
 
 export function toPublicUser(user: PublicUser): PublicUser {
@@ -25,5 +26,6 @@ export function toPublicUser(user: PublicUser): PublicUser {
     defaultHourlyRatePence: user.defaultHourlyRatePence,
     weekdayGuaranteePence: user.weekdayGuaranteePence,
     weekendGuaranteePence: user.weekendGuaranteePence,
+    taxSetAsidePence: user.taxSetAsidePence,
   };
 }

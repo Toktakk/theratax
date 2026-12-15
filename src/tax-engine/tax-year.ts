@@ -83,3 +83,90 @@ export function isWeekend(occurredOn: string): boolean {
   }).format(utc);
   return weekday === 'Sat' || weekday === 'Sun';
 }
+
+export function londonCalendar(now = new Date()): {
+  year: number;
+  month: number;
+  day: number;
+} {
+  return londonDateParts(now);
+}
+
+export function londonToday(now = new Date()): string {
+  const { year, month, day } = londonCalendar(now);
+  return `${pad(day)}-${pad(month)}-${year}`;
+}
+
+export function calendarMonthKey(year: number, month: number): string {
+  return `${year}-${pad(month)}`;
+}
+
+export function shiftMonth(
+  year: number,
+  month: number,
+  delta: number,
+): { year: number; month: number } {
+  const index = year * 12 + (month - 1) + delta;
+  const nextYear = Math.floor(index / 12);
+  return { year: nextYear, month: index - nextYear * 12 + 1 };
+}
+
+function pad(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+function utcNoon(iso: string): Date {
+  const [year, month, day] = iso.split('-').map((part) => Number(part));
+  return new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
+}
+
+function inclusiveDays(startIso: string, endIso: string): number {
+  const elapsed = utcNoon(endIso).getTime() - utcNoon(startIso).getTime();
+  return Math.round(elapsed / 86_400_000) + 1;
+}
+
+function monthIndex(year: number, month: number): number {
+  return year * 12 + (month - 1);
+}
+
+export function taxYearProgress(now = new Date()): number {
+  const startYear = currentTaxYearStart(now);
+  if (startYear < FIRST_TAX_YEAR) {
+    return 0;
+  }
+  const { start, end } = taxYearWindow(startYear);
+  const today = londonCalendar(now);
+  const todayIso = `${today.year}-${pad(today.month)}-${pad(today.day)}`;
+  if (todayIso < start) {
+    return 0;
+  }
+  if (todayIso > end) {
+    return 1;
+  }
+  return inclusiveDays(start, todayIso) / inclusiveDays(start, end);
+}
+
+export function cashflowMonths(now = new Date()): string[] {
+  const startYear = currentTaxYearStart(now);
+  if (startYear < FIRST_TAX_YEAR) {
+    return [];
+  }
+  const { start, end } = taxYearWindow(startYear);
+  const [windowStartYear, windowStartMonth] = start
+    .split('-')
+    .map((part) => Number(part));
+  const [windowEndYear, windowEndMonth] = end
+    .split('-')
+    .map((part) => Number(part));
+  const today = londonCalendar(now);
+  const first = monthIndex(windowStartYear, windowStartMonth);
+  const lastInYear = monthIndex(windowEndYear, windowEndMonth);
+  const last = Math.min(monthIndex(today.year, today.month), lastInYear);
+  const from = Math.max(first, last - 5);
+  const months: string[] = [];
+  for (let index = from; index <= last; index += 1) {
+    const year = Math.floor(index / 12);
+    months.push(calendarMonthKey(year, index - year * 12 + 1));
+  }
+  return months;
+}

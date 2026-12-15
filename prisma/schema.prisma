@@ -20,6 +20,7 @@ model User {
   defaultHourlyRatePence Int             @default(2500)
   weekdayGuaranteePence  Int             @default(10000)
   weekendGuaranteePence  Int             @default(15000)
+  taxSetAsidePence       Int             @default(0)
   createdAt              DateTime        @default(now())
   sessions               Session[]
   resets                 PasswordReset[]
