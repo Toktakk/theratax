@@ -147,6 +147,15 @@ model Expense {
   amountPence Int
   userId      Int
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  receipt     Receipt?
 
   @@index([userId, occurredOn])
+}
+
+model Receipt {
+  expenseId   Int     @id
+  contentType String
+  byteSize    Int
+  storageKey  String
+  expense     Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
 }

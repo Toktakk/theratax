@@ -7,6 +7,7 @@ import { DirectoryModule } from './directory/directory.module.ts';
 import { ExpensesModule } from './expenses/expenses.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { TreatmentsModule } from './treatments/treatments.module.js';
+import { UploadModule } from './upload/upload.module.js';
 import { WorkDaysModule } from './work-days/work-days.module.js';
 
 @Module({
@@ -17,6 +18,7 @@ import { WorkDaysModule } from './work-days/work-days.module.js';
     DirectoryModule,
     WorkDaysModule,
     TreatmentsModule,
+    UploadModule,
     ExpensesModule,
   ],
   controllers: [AppController],

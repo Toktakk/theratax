@@ -13,12 +13,15 @@ import {
 import { civilDateToNoonUtc, noonUtcToCivilDate } from '../work-days/dates.js';
 import type { CreateExpenseDto } from './dto/create-expense.dto.js';
 
+const expenseInclude = { receipt: true } as const;
+
 type ExpenseRow = {
   id: number;
   occurredOn: Date;
   payee: string;
   detail: string;
   amountPence: number;
+  receipt: { expenseId: number } | null;
 };
 
 function toExpense(row: ExpenseRow) {
@@ -28,8 +31,7 @@ function toExpense(row: ExpenseRow) {
     payee: row.payee,
     detail: row.detail,
     amountPence: row.amountPence,
-    // Step 12 sets this from a receipt row.
-    hasReceipt: false,
+    hasReceipt: row.receipt != null,
   };
 }
 
@@ -49,6 +51,7 @@ export class ExpensesService {
         amountPence: dto.amountPence,
         userId,
       },
+      include: expenseInclude,
     });
     return toExpense(created);
   }
@@ -59,6 +62,7 @@ export class ExpensesService {
     }
     const rows = await this.prisma.expense.findMany({
       where: { userId },
+      include: expenseInclude,
       orderBy: [{ occurredOn: 'desc' }, { id: 'desc' }],
     });
     return {
@@ -74,6 +78,7 @@ export class ExpensesService {
   async findOne(userId: number, id: number) {
     const row = await this.prisma.expense.findFirst({
       where: { id, userId },
+      include: expenseInclude,
     });
     if (!row) {
       throw new NotFoundException();
