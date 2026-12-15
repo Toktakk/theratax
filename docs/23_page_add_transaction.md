@@ -1,6 +1,6 @@
 # Log-a-treatment page
 
-Index: [Screen plan](20_plan_pages.md). Route `/log`. File `client/src/pages/AddTransactionPage.tsx`.
+Index: [Screen plan](18_plan_pages.md). Route `/log`. File `client/src/pages/AddTransactionPage.tsx`.
 
 The API is `GET /work-days/:date/summary` and `POST /work-days/:date/logs`. The date comes from the `date` query. If it is missing, use today in London.
 
@@ -47,4 +47,4 @@ Log the same person again. The form does not clear the old row, and there is a m
 
 One minute with no treatment type makes the new row £0.42 while the default rate is £25. `From treatments` increases by 42 pence. `You receive` is still £100.00.
 
-**Pass this step, then continue.** [Income](26_page_income.md) lists the year's income at `/income`.
+**Pass this step, then continue.** [Income](24_page_income.md) lists the year's income at `/income`.

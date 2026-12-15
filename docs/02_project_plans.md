@@ -42,7 +42,7 @@ flowchart TD
 12. [Receipts](14_step12_receipts.md) Attach one file, then hand out a 15-minute link.
 13. [Tax summary](15_step13_tax_summary.md) Load the year's totals, then call the tax function.
 14. [Invoices and PDF](16_step14_invoices_and_pdf.md) Built from saved rows. Download a PDF. Mark it paid.
-15. [React shell](17_step15_react_shell.md) Page frames from [`01_user_flow.md`](01_user_flow.md). The page index is [`20_plan_pages.md`](20_plan_pages.md).
+15. [React shell](17_step15_react_shell.md) Page frames from [`01_user_flow.md`](01_user_flow.md). The page index is [`18_plan_pages.md`](18_plan_pages.md).
 
 Step 6 is the first step with a real product route. Calling `PATCH /users/me/business` before step 7 is not the job of the file you have open. A request without an `Authorization: Bearer` header gets `401` and the message `Unauthorized`. That means the request has no user identity. It does not mean the route is broken, and it is not a reason to skip ahead and write another route.
 
@@ -132,7 +132,7 @@ src/invoices/       invoices and PDF
 client/             React shell of the user path
 ```
 
-`client/src/pages/SignInPage.tsx` is sign-in. `RegisterPage.tsx` is at `/register`. The other pages use the file names [`20_plan_pages.md`](20_plan_pages.md) names. The shell in step 15 has a menu and empty pages that write the page name. Field details live in that page's file.
+`client/src/pages/SignInPage.tsx` is sign-in. `RegisterPage.tsx` is at `/register`. The other pages use the file names [`18_plan_pages.md`](18_plan_pages.md) names. The shell in step 15 has a menu and empty pages that write the page name. Field details live in that page's file.
 
 A step is done when that step's check command gives the result the file writes.
 

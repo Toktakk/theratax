@@ -1,6 +1,6 @@
 # Work-day page
 
-Index: [Screen plan](20_plan_pages.md). Route `/work-setting`. File `client/src/pages/WorkSettingPage.tsx`.
+Index: [Screen plan](18_plan_pages.md). Route `/work-setting`. File `client/src/pages/WorkSettingPage.tsx`.
 
 The API is `PUT /work-days`, `GET /work-days?date=`, and `GET /directory` from steps 8 and 9.
 
@@ -32,4 +32,4 @@ Swap the order by removing them and picking Nora first. Save again. The numbers 
 
 Continue and you are at `/log` for that day. The sidebar is still there.
 
-**Pass this step, then continue.** [Dashboard](24_page_dashboard.md) shows this month's figures at `/dashboard`.
+**Pass this step, then continue.** [Dashboard](22_page_dashboard.md) shows this month's figures at `/dashboard`.

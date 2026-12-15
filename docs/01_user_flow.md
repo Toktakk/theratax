@@ -10,7 +10,7 @@
 8. **Invoice** — Pick a workplace or a client, then one day, one week, or one month. The invoice is taken from the rows in that range. A workplace invoice adds a daily guarantee top-up line when the treatment total is below the floor. A client invoice has no guarantee line. Download the PDF, then mark it paid. Paying does not log the work again.
 9. **Tax** — Profit and the estimate for the tax year that contains today, from 2026–27 onward. Income is the money received on each day that has a treatment row, including the guarantee top-up. Expenses are the rows that were logged. Figures already stored are the figures the user typed on this screen.
 
-The screens are sign in (`/` in `SignInPage.tsx`), register (`/register`), work day (`/work-setting`), dashboard (`/dashboard`), log a treatment (`/log`), income (`/income`), expenses (`/expenses`), invoices (`/invoices`), tax (`/tax`), directory (`/directory`), and settings (`/settings`). The index is [`20_plan_pages.md`](20_plan_pages.md).
+The screens are sign in (`/` in `SignInPage.tsx`), register (`/register`), work day (`/work-setting`), dashboard (`/dashboard`), log a treatment (`/log`), income (`/income`), expenses (`/expenses`), invoices (`/invoices`), tax (`/tax`), directory (`/directory`), and settings (`/settings`). The index is [`18_plan_pages.md`](18_plan_pages.md).
 
 The step that has to stay fast is step 5: one request per person. The receipt file is a second request when there is a file. Invoices and tax may take a short load.
 

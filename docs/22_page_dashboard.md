@@ -1,6 +1,6 @@
 # Dashboard page
 
-Index: [Screen plan](20_plan_pages.md). Route `/dashboard`. File `client/src/pages/DashboardPage.tsx`.
+Index: [Screen plan](18_plan_pages.md). Route `/dashboard`. File `client/src/pages/DashboardPage.tsx`.
 
 The API is `GET /dashboard` and `GET /users/me` from [step 13](15_step13_tax_summary.md). Every figure on the page comes from this response. Do not hard-code sample figures from the Figma sketch.
 
@@ -33,4 +33,4 @@ A new account can sit on this page without crashing. The cards are £0.00, and t
 
 The log button goes to `/log`.
 
-**Pass this step, then continue.** [Log a treatment](25_page_add_transaction.md) saves one person at `/log`.
+**Pass this step, then continue.** [Log a treatment](23_page_add_transaction.md) saves one person at `/log`.

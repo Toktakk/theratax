@@ -1,6 +1,6 @@
 # Sign-in page
 
-Index: [Screen plan](20_plan_pages.md). Route `/`. File `client/src/pages/SignInPage.tsx`. The API is `POST /auth/login` from [step 6](08_step06_register_and_login.md).
+Index: [Screen plan](18_plan_pages.md). Route `/`. File `client/src/pages/SignInPage.tsx`. The API is `POST /auth/login` from [step 6](08_step06_register_and_login.md).
 
 The two-column shell comes from [step 15](17_step15_react_shell.md). This page makes the form match the sketch.
 
@@ -45,4 +45,4 @@ A wrong password shows the API's message on the form, and you are still at `/`.
 
 The register link goes to `/register` without firing sign-in.
 
-**Pass this step, then continue.** [Register](22_page_register.md) creates the account at `/register`.
+**Pass this step, then continue.** [Register](20_page_register.md) creates the account at `/register`.

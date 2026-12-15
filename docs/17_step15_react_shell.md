@@ -1,6 +1,6 @@
 # Step 15 — React shell
 
-Map: [Build plan](02_project_plans.md) Previous: [Step 14](16_step14_invoices_and_pdf.md) Page index: [Screen plan](20_plan_pages.md)
+Map: [Build plan](02_project_plans.md) Previous: [Step 14](16_step14_invoices_and_pdf.md) Page index: [Screen plan](18_plan_pages.md)
 
 ## Why this step comes first
 
@@ -86,4 +86,4 @@ The browser console has no CORS error.
 - Leaving it unticked still keeps you in after the tab closes: you stored in `localStorage`.
 - The form submits and then sits still: `message` from the pipe is an array and has not been joined into text yet. Look at `api.ts`.
 
-**Pass this step, then continue.** Open the [screen plan](20_plan_pages.md) and do one page at a time.
+**Pass this step, then continue.** Open the [screen plan](18_plan_pages.md) and do one page at a time.

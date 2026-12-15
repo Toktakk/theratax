@@ -31,17 +31,17 @@ flowchart TD
   dash --> tax
 ```
 
-1. [Sign in](21_page_login.md) at `/`, including the path to forgot password
-2. [Register](22_page_register.md) at `/register`
-3. [Work day](23_page_work_setting.md) at `/work-setting`
-4. [Dashboard](24_page_dashboard.md) at `/dashboard`
-5. [Log a treatment](25_page_add_transaction.md) at `/log`
-6. [Income](26_page_income.md) at `/income`
-7. [Expenses](27_page_expenses.md) at `/expenses`
-8. [Invoices](28_page_invoices.md) at `/invoices`
-9. [Tax](29_page_tax_summary.md) at `/tax`
-10. [Directory](30_page_directory.md) at `/directory`
-11. [Business settings](31_page_business_settings.md) at `/settings`
+1. [Sign in](19_page_login.md) at `/`, including the path to forgot password
+2. [Register](20_page_register.md) at `/register`
+3. [Work day](21_page_work_setting.md) at `/work-setting`
+4. [Dashboard](22_page_dashboard.md) at `/dashboard`
+5. [Log a treatment](23_page_add_transaction.md) at `/log`
+6. [Income](24_page_income.md) at `/income`
+7. [Expenses](25_page_expenses.md) at `/expenses`
+8. [Invoices](26_page_invoices.md) at `/invoices`
+9. [Tax](27_page_tax_summary.md) at `/tax`
+10. [Directory](28_page_directory.md) at `/directory`
+11. [Business settings](29_page_business_settings.md) at `/settings`
 
 Open one page file at a time, after the step 15 shell has passed. A page is done when the check at the end of that file passes in the browser.
 
@@ -72,4 +72,4 @@ Money on screen is pounds. Money in the API is pence. £20 is `2000`. A date on 
 
 The HTTP shape, status codes, and pure functions live in the step files and [`api-spec.md`](api-spec.md). A page file calls them. It does not keep a second formula.
 
-**Pass this step, then continue.** [Sign in](21_page_login.md) is the first page, at `/`.
+**Pass this step, then continue.** [Sign in](19_page_login.md) is the first page, at `/`.

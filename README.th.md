@@ -40,7 +40,7 @@ TheraTax เป็นสมุดบัญชีของนักนวดท�
 | `/directory` | ที่ทำงาน ลูกค้า เรท การันตี และค่าเพิ่ม |
 | `/settings` | บัญชี ที่อยู่ธุรกิจ และเรทเริ่มต้น |
 
-ดัชนีหน้าจอคือ [`docs/20_plan_pages.md`](docs/20_plan_pages.md)
+ดัชนีหน้าจอคือ [`docs/18_plan_pages.md`](docs/18_plan_pages.md)
 
 เซสชันคือ bearer token ส่งเป็น `Authorization: Bearer <token>` ออกจากระบบแล้วแถวนั้นถูกลบ โทเค็นใช้ต่อไม่ได้
 
@@ -73,4 +73,4 @@ VAT, การส่งใบแจ้งทางอีเมล, ใบแจ�
 
 ## ลำดับการเรียน
 
-แผนที่ทั้งชุดอยู่ที่ [`docs/02_project_plans.md`](docs/02_project_plans.md) ขั้นที่ 1 ถึง 14 เป็น API ขั้นที่ 15 เป็นเปลือก React หน้าจอแต่ละหน้าอยู่ในไฟล์ที่ [`docs/20_plan_pages.md`](docs/20_plan_pages.md) ชี้ไป
+แผนที่ทั้งชุดอยู่ที่ [`docs/02_project_plans.md`](docs/02_project_plans.md) ขั้นที่ 1 ถึง 14 เป็น API ขั้นที่ 15 เป็นเปลือก React หน้าจอแต่ละหน้าอยู่ในไฟล์ที่ [`docs/18_plan_pages.md`](docs/18_plan_pages.md) ชี้ไป

@@ -1,6 +1,6 @@
 # Income page
 
-Index: [Screen plan](20_plan_pages.md). Route `/income`. File `client/src/pages/IncomePage.tsx`.
+Index: [Screen plan](18_plan_pages.md). Route `/income`. File `client/src/pages/IncomePage.tsx`.
 
 The API is `GET /income?taxYear=2026` and `GET /dashboard` for this month's card. If this month's total is calculated from income rows alone, the guarantee top-up is missed. Use `incomeThisMonthPence` from the dashboard as the month card, and use the rows from `/income` as the table.
 
@@ -26,4 +26,4 @@ The table has no row named `Guarantee top-up`.
 
 The log button goes to `/log`.
 
-**Pass this step, then continue.** [Expenses](27_page_expenses.md) lists expenses and receipts at `/expenses`.
+**Pass this step, then continue.** [Expenses](25_page_expenses.md) lists expenses and receipts at `/expenses`.

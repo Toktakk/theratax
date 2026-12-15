@@ -1,6 +1,6 @@
 # Expenses page
 
-Index: [Screen plan](20_plan_pages.md). Route `/expenses`. File `client/src/pages/ExpensesPage.tsx`.
+Index: [Screen plan](18_plan_pages.md). Route `/expenses`. File `client/src/pages/ExpensesPage.tsx`.
 
 The API is `POST /expenses`, `GET /expenses?taxYear=2026`, `POST /expenses/:id/receipt`, and `GET /expenses/:id/receipt`.
 
@@ -34,4 +34,4 @@ Attach a real PDF and the status becomes `Receipt filed`. Opening the link shows
 
 The income page does not increase because of this expense.
 
-**Pass this step, then continue.** [Invoices](28_page_invoices.md) issues an invoice and downloads the PDF at `/invoices`.
+**Pass this step, then continue.** [Invoices](26_page_invoices.md) issues an invoice and downloads the PDF at `/invoices`.

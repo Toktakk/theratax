@@ -1,6 +1,6 @@
 # Invoices page
 
-Index: [Screen plan](20_plan_pages.md). Route `/invoices`. File `client/src/pages/InvoicesPage.tsx`.
+Index: [Screen plan](18_plan_pages.md). Route `/invoices`. File `client/src/pages/InvoicesPage.tsx`.
 
 The API is the `/invoices` set from [step 14](16_step14_invoices_and_pdf.md). The recipient list comes from `GET /directory`.
 
@@ -45,4 +45,4 @@ Download the PDF and open it. You see the invoice number, the name Solace Spa, a
 
 Press issue again for the same period and you get the `409` message, and there is still one invoice.
 
-**Pass this step, then continue.** [Tax summary](29_page_tax_summary.md) shows the year's estimate at `/tax`.
+**Pass this step, then continue.** [Tax summary](27_page_tax_summary.md) shows the year's estimate at `/tax`.
