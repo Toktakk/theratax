@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Slate Blue &amp; Mint — TheraTax</title>
+    <style>
+      :root {
+        --primary: #2563eb;
+        --secondary: #dbeafe;
+        --accent: #10b981;
+        --mist: #f8fafc;
+        --ink: #0f172a;
+        --muted: #475569;
+        --line: #e2e8f0;
+        --card: #ffffff;
+        --danger: #9d2c2c;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--mist);
+        color: var(--ink);
+        font-family: "Avenir Next", "Segoe UI", sans-serif;
+      }
+
+      main {
+        width: min(880px, calc(100% - 3rem));
+        margin: 0 auto;
+        padding: 3.5rem 0 4rem;
+      }
+
+      h1 {
+        margin: 0 0 0.4rem;
+        font-size: 2.4rem;
+        letter-spacing: -0.04em;
+      }
+
+      .lede {
+        margin: 0 0 2rem;
+        color: var(--muted);
+        font-size: 1.05rem;
+      }
+
+      .swatches {
+        display: grid;
+        gap: 0.85rem;
+      }
+
+      .swatch {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        min-height: 5.4rem;
+        padding: 1.1rem 1.4rem;
+        border-radius: 18px;
+      }
+
+      .swatch p {
+        margin: 0;
+      }
+
+      .role {
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .name {
+        margin-top: 0.15rem;
+        font-size: 1rem;
+        opacity: 0.82;
+      }
+
+      .codes {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hex {
+        font-size: 1.25rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+
+      .rgb {
+        margin-top: 0.2rem;
+        font-size: 0.92rem;
+        opacity: 0.8;
+      }
+
+      .primary {
+        background: var(--primary);
+        color: #fff;
+      }
+
+      .secondary {
+        background: var(--secondary);
+        color: var(--ink);
+      }
+
+      .accent {
+        background: var(--accent);
+        color: var(--ink);
+      }
+
+      .background {
+        background: var(--card);
+        color: var(--ink);
+        border: 1px solid var(--line);
+      }
+
+      .text {
+        background: var(--ink);
+        color: #fff;
+      }
+
+      h2 {
+        margin: 2.4rem 0 0.8rem;
+        font-size: 1.15rem;
+      }
+
+      .support {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 0.7rem;
+      }
+
+      .chip {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+
+      .chip-color {
+        height: 3.2rem;
+      }
+
+      .chip div:last-child {
+        padding: 0.7rem 0.75rem 0.85rem;
+      }
+
+      .chip strong,
+      .chip span {
+        display: block;
+      }
+
+      .chip span {
+        margin-top: 0.15rem;
+        color: var(--muted);
+        font-size: 0.82rem;
+      }
+
+      .usage {
+        display: grid;
+        gap: 0.55rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .usage li {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+      }
+
+      @media (max-width: 720px) {
+        .support {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .swatch {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 0.65rem;
+        }
+
+        .codes {
+          text-align: left;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Slate Blue &amp; Mint</h1>
+      <p class="lede">TheraTax palette — คัดลอกค่า HEX ไปใส่ในสไลด์ได้เลย</p>
+
+      <section class="swatches" aria-label="Core colours">
+        <article class="swatch primary">
+          <div>
+            <p class="role">Primary</p>
+            <p class="name">Cobalt Slate</p>
+          </div>
+          <div class="codes">
+            <p class="hex">#2563EB</p>
+            <p class="rgb">RGB 37, 99, 235</p>
+          </div>
+        </article>
+        <article class="swatch secondary">
+          <div>
+            <p class="role">Secondary</p>
+            <p class="name">Ice Blue</p>
+          </div>
+          <div class="codes">
+            <p class="hex">#DBEAFE</p>
+            <p class="rgb">RGB 219, 234, 254</p>
+          </div>
+        </article>
+        <article class="swatch accent">
+          <div>
+            <p class="role">Accent</p>
+            <p class="name">Fresh Mint</p>
+          </div>
+          <div class="codes">
+            <p class="hex">#10B981</p>
+            <p class="rgb">RGB 16, 185, 129</p>
+          </div>
+        </article>
+        <article class="swatch background">
+          <div>
+            <p class="role">Background</p>
+            <p class="name">Pure Mist</p>
+          </div>
+          <div class="codes">
+            <p class="hex">#F8FAFC</p>
+            <p class="rgb">RGB 248, 250, 252</p>
+          </div>
+        </article>
+        <article class="swatch text">
+          <div>
+            <p class="role">Text</p>
+            <p class="name">Midnight Slate</p>
+          </div>
+          <div class="codes">
+            <p class="hex">#0F172A</p>
+            <p class="rgb">RGB 15, 23, 42</p>
+          </div>
+        </article>
+      </section>
+
+      <h2>สีช่วย</h2>
+      <section class="support" aria-label="Supporting colours">
+        <article class="chip">
+          <div class="chip-color" style="background: #475569"></div>
+          <div>
+            <strong>Muted</strong>
+            <span>#475569</span>
+          </div>
+        </article>
+        <article class="chip">
+          <div class="chip-color" style="background: #e2e8f0"></div>
+          <div>
+            <strong>Line</strong>
+            <span>#E2E8F0</span>
+          </div>
+        </article>
+        <article class="chip">
+          <div class="chip-color" style="background: #ffffff; border-bottom: 1px solid #e2e8f0"></div>
+          <div>
+            <strong>Card</strong>
+            <span>#FFFFFF</span>
+          </div>
+        </article>
+        <article class="chip">
+          <div class="chip-color" style="background: #ffffff; border-bottom: 1px solid #e2e8f0"></div>
+          <div>
+            <strong>On primary</strong>
+            <span>#FFFFFF</span>
+          </div>
+        </article>
+        <article class="chip">
+          <div class="chip-color" style="background: #9d2c2c"></div>
+          <div>
+            <strong>Danger</strong>
+            <span>#9D2C2C</span>
+          </div>
+        </article>
+      </section>
+
+      <h2>ใช้ยังไง</h2>
+      <ul class="usage">
+        <li>พื้นสไลด์ Pure Mist ตัวหนังสือ Midnight Slate</li>
+        <li>ปุ่มและหัวข้อที่ต้องเด่นใช้ Cobalt Slate ตัวหนังสือสีขาว</li>
+        <li>กล่องรองและแถบข้างใช้ Ice Blue</li>
+        <li>Fresh Mint เป็นจุดหรือแถบรายรับ ตัวเลขบนพื้นมิ้นต์ใช้ Midnight Slate</li>
+        <li>ลิงก์ใช้ Cobalt Slate ไม่ใช้ Mint เป็นสีตัวหนังสือบนพื้นขาว</li>
+      </ul>
+    </main>
+  </body>
+</html>
