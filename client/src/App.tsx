@@ -4,6 +4,7 @@ import { api, setUnauthorizedHandler } from './api.ts'
 import { AddTransactionPage } from './pages/AddTransactionPage.tsx'
 import { DashboardPage } from './pages/DashboardPage.tsx'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage.tsx'
+import { IncomePage } from './pages/IncomePage.tsx'
 import { RegisterPage } from './pages/RegisterPage.tsx'
 import { ShellPage } from './pages/ShellPage.tsx'
 import { SignInPage } from './pages/SignInPage.tsx'
@@ -150,6 +151,8 @@ export default function App() {
                 <DashboardPage />
               ) : item.to === '/log' ? (
                 <AddTransactionPage />
+              ) : item.to === '/income' ? (
+                <IncomePage />
               ) : (
                 <ShellPage key={item.to} title={item.label} />
               )

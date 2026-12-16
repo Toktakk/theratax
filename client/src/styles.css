@@ -1226,6 +1226,76 @@ a.accent {
   }
 }
 
+.income-page {
+  max-width: 68rem;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 2.25rem 1.5rem 4rem;
+  display: grid;
+  gap: 1.15rem;
+}
+
+.income-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.income-page h1 {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.income-range {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.income-page .metric-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.income-page .activity td:first-child {
+  white-space: nowrap;
+}
+
+.income-page .activity .num.positive {
+  color: var(--income);
+  font-weight: 650;
+}
+
+.income-empty {
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+}
+
+.income-empty p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+@media (max-width: 800px) {
+  .income-page h1 {
+    font-size: 1.6rem;
+  }
+
+  .income-page .metric-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .income-head a.primary,
+  .income-empty a.primary {
+    width: 100%;
+  }
+}
+
 @media (max-width: 480px) {
   .form-row {
     grid-template-columns: 1fr;
