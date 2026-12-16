@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BrowserRouter, NavLink, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router'
 import { api, setUnauthorizedHandler } from './api.ts'
+import { DashboardPage } from './pages/DashboardPage.tsx'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage.tsx'
 import { RegisterPage } from './pages/RegisterPage.tsx'
 import { ShellPage } from './pages/ShellPage.tsx'
@@ -144,6 +145,8 @@ export default function App() {
               element={
               item.to === '/work-setting' ? (
                 <WorkSettingPage />
+              ) : item.to === '/dashboard' ? (
+                <DashboardPage />
               ) : (
                 <ShellPage key={item.to} title={item.label} />
               )
