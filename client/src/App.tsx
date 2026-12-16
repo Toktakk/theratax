@@ -5,6 +5,7 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage.tsx'
 import { RegisterPage } from './pages/RegisterPage.tsx'
 import { ShellPage } from './pages/ShellPage.tsx'
 import { SignInPage } from './pages/SignInPage.tsx'
+import { WorkSettingPage } from './pages/WorkSettingPage.tsx'
 import { clearSession, readToken } from './session.ts'
 
 const menu = [
@@ -140,7 +141,13 @@ export default function App() {
             <Route
               key={item.to}
               path={item.to}
-              element={<ShellPage key={item.to} title={item.label} />}
+              element={
+              item.to === '/work-setting' ? (
+                <WorkSettingPage />
+              ) : (
+                <ShellPage key={item.to} title={item.label} />
+              )
+            }
             />
           ))}
         </Route>
