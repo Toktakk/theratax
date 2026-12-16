@@ -274,7 +274,7 @@ Success is `201`.
   "id": 1,
   "occurredOn": "18-11-2026",
   "clientNumber": 1,
-  "client": { "id": 4, "name": "Maya Collins" },
+  "client": { "id": 4, "name": "Maya Collins", "automatic": false },
   "workplace": { "id": 1, "name": "Solace Spa" },
   "treatmentType": { "id": 1, "name": "Deep tissue", "hourlyRatePence": 2500 },
   "additionalFee": { "id": 1, "name": "Pregnancy massage", "amountPence": 200 },
@@ -286,7 +286,7 @@ Success is `201`.
 }
 ```
 
-When there is no treatment type, `treatmentType` is `null`. When there is no extra, `additionalFee` is `null`.
+When there is no treatment type, `treatmentType` is `null`. When there is no extra, `additionalFee` is `null`. `client.automatic` is true when the server numbered that person at a workplace. The income table collapses those rows by workplace and day. A named client has `automatic` false and stays a separate row.
 
 `GET /work-days/18-11-2026/summary`
 
@@ -440,7 +440,7 @@ When the requested year is open and has no card of its own, paragraph 1 names bo
 }
 ```
 
-This month and last month are clipped to the tax year that contains today in `Europe/London`. A month's income is the sum of `receivedPence` for the days in that month. `cashflow` is the six most recent calendar months that overlap that tax year, from oldest to newest. `taxYearProgress` is the share of days from 6 April of that year up to today, divided by the number of days in the window. If today is before 6 April 2026, it is `0`. `recent` may have ten rows, mixing treatment rows and expenses, ordered by date from newest to oldest.
+This month and last month are clipped to the tax year that contains today in `Europe/London`. A month's income is the sum of `receivedPence` for the days in that month. `cashflow` is the six most recent calendar months that overlap that tax year, from oldest to newest. `taxYearProgress` is the share of days from 6 April of that year up to today, divided by the number of days in the window. If today is before 6 April 2026, it is `0`. `recent` may have ten rows, mixing treatment rows and expenses, ordered by date from newest to oldest. Automatic clients at a workplace collapse to one row for that workplace on that day. `title` is the workplace name, `detail` is the client count, and `amountPence` is the sum of those treatment charges. A named client stays a separate row. The ten rows are chosen after that grouping.
 
 ```json
 {
@@ -449,6 +449,18 @@ This month and last month are clipped to the tax year that contains today in `Eu
   "title": "Maya Collins",
   "detail": "Deep tissue",
   "amountPence": 3950
+}
+```
+
+A workplace day uses the same shape. Five automatic clients at Solace Spa on that day:
+
+```json
+{
+  "kind": "treatment",
+  "occurredOn": "18-11-2026",
+  "title": "Solace Spa",
+  "detail": "5 clients",
+  "amountPence": 12500
 }
 ```
 

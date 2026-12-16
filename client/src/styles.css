@@ -1303,6 +1303,10 @@ a.accent {
   color: var(--income);
 }
 
+.income-page .metric .amount.time {
+  color: var(--primary);
+}
+
 .income-page .activity td:first-child {
   white-space: nowrap;
 }
@@ -2130,5 +2134,142 @@ label.quiet:has(input:disabled) {
     width: auto;
     min-width: 3.25rem;
     flex: 1 1 3.25rem;
+  }
+}
+
+.settings-page {
+  max-width: 40rem;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 2.25rem 1.5rem 4rem;
+  display: grid;
+  gap: 1.15rem;
+}
+
+.settings-heading {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.settings-page h1 {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.settings-page .helper {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.settings-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.95rem;
+  min-width: 0;
+}
+
+.settings-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(8rem, 0.8fr);
+  gap: 0.95rem;
+}
+
+.settings-page .field,
+.settings-split {
+  min-width: 0;
+}
+
+.settings-page .field label,
+.settings-page .field-label {
+  font-weight: 650;
+  font-size: 0.92rem;
+}
+
+.settings-page input[type='text'],
+.settings-page input[type='email'] {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.8rem 0.85rem;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.settings-page input[type='text']:focus,
+.settings-page input[type='email']:focus {
+  outline: 2px solid color-mix(in srgb, var(--primary) 35%, white);
+  border-color: var(--primary);
+}
+
+.settings-page input:read-only {
+  background: var(--mist);
+  cursor: default;
+}
+
+.settings-page .amount-inputs {
+  flex-wrap: nowrap;
+  width: 100%;
+  max-width: 16rem;
+  min-width: 0;
+}
+
+.settings-page .amount-inputs input,
+.settings-page .amount-inputs input.pence {
+  width: auto;
+  min-width: 0;
+  flex: 1 1 3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.settings-page .amount-inputs input {
+  max-width: 6.5rem;
+}
+
+.settings-page .amount-inputs input.pence {
+  max-width: 4.25rem;
+  flex-grow: 0.7;
+}
+
+.settings-page button.primary {
+  justify-self: start;
+  min-width: 8rem;
+}
+
+.settings-page button.primary:disabled {
+  cursor: not-allowed;
+}
+
+.settings-page button.primary:disabled[aria-busy='true'] {
+  cursor: wait;
+}
+
+.settings-saved {
+  margin: 0;
+  color: var(--income);
+  font-weight: 650;
+}
+
+@media (max-width: 800px) {
+  .settings-page {
+    padding: 1.25rem 1rem 3rem;
+  }
+
+  .settings-page h1 {
+    font-size: 1.6rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .settings-split {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-page button.primary {
+    width: 100%;
+    min-width: 0;
+    justify-self: stretch;
   }
 }

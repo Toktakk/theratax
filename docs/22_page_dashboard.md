@@ -23,7 +23,7 @@ Tax readiness:
 - Year progress from `taxYearProgress`, as an integer percent.
 - A link to `/tax`.
 
-Recent activity is a table from `recent`. A `treatment` row is led by a plus sign. An `expense` row is led by a minus sign. A `View all` link on a treatment row goes to `/income`, and on an expense goes to `/expenses`, from the kind of the row you click.
+Recent activity is a table from `recent`. A workplace day with automatic clients is one row: the workplace name, the client count, and the sum of that day's treatment charges. A named client on the same day is a separate row. A `treatment` row is led by a plus sign. An `expense` row is led by a minus sign. A `View all` link on a treatment row goes to `/income`, and on an expense goes to `/expenses`, from the kind of the row you click.
 
 ## Pass check
 

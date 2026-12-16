@@ -41,7 +41,7 @@ Add this field on the public user.
 
 `PATCH /users/me/tax-set-aside` accepts `taxSetAsidePence` as an integer with `@Min(0)`. It returns `200` and `{ "taxSetAsidePence": ... }`.
 
-`GET /dashboard` returns the contract shape. `recent` may have ten rows. One treatment row per `TreatmentLog`, not one row per day. An expense uses `kind` of `expense`. Order by day from newest to oldest.
+`GET /dashboard` returns the contract shape. `recent` may have ten rows. Automatic clients at a workplace are one row per workplace per day: `title` is the workplace name, `detail` is the client count such as `5 clients`, and `amountPence` is the sum of those treatment charges. A named client is its own row, including on a day that also has a workplace. An expense uses `kind` of `expense`. Order by day from newest to oldest. Build the grouped rows before keeping the ten newest, so a workplace total includes every automatic client that day.
 
 Declare the module and put it in `AppModule`. Every route uses the guard.
 

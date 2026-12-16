@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { BrowserRouter, NavLink, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router'
 import { api, setUnauthorizedHandler } from './api.ts'
 import { AddTransactionPage } from './pages/AddTransactionPage.tsx'
+import { BusinessSettingsPage } from './pages/BusinessSettingsPage.tsx'
 import { DashboardPage } from './pages/DashboardPage.tsx'
 import { DirectoryPage } from './pages/DirectoryPage.tsx'
 import { ExpensesPage } from './pages/ExpensesPage.tsx'
@@ -9,7 +10,6 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage.tsx'
 import { IncomePage } from './pages/IncomePage.tsx'
 import { InvoicesPage } from './pages/InvoicesPage.tsx'
 import { RegisterPage } from './pages/RegisterPage.tsx'
-import { ShellPage } from './pages/ShellPage.tsx'
 import { SignInPage } from './pages/SignInPage.tsx'
 import { TaxSummaryPage } from './pages/TaxSummaryPage.tsx'
 import { WorkSettingPage } from './pages/WorkSettingPage.tsx'
@@ -166,7 +166,7 @@ export default function App() {
               ) : item.to === '/directory' ? (
                 <DirectoryPage />
               ) : (
-                <ShellPage key={item.to} title={item.label} />
+                <BusinessSettingsPage />
               )
             }
             />

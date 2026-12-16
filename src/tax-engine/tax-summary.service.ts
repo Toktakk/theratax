@@ -4,10 +4,14 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { clientLabel } from '../treatments/client-label.js';
 import { civilDateToNoonUtc, noonUtcToCivilDate } from '../work-days/dates.js';
 import { calculateTaxSummary } from './calculate-tax.js';
 import { calculateDayPay } from './day-pay.js';
+import {
+  buildRecentActivity,
+  RECENT_LIMIT,
+  type RecentActivityRow,
+} from './recent-activity.js';
 import {
   calendarMonthKey,
   cashflowMonths,
@@ -32,13 +36,7 @@ type YearFigures = {
   receiptsTotal: number;
 };
 
-type RecentItem = {
-  kind: 'treatment' | 'expense';
-  occurredOn: string;
-  title: string;
-  detail: string;
-  amountPence: number;
-};
+type RecentItem = RecentActivityRow;
 
 @Injectable()
 export class TaxSummaryService {
@@ -249,20 +247,24 @@ export class TaxSummaryService {
     const logs = await this.prisma.treatmentLog.findMany({
       where: { userId },
       orderBy: [{ workDay: { occurredOn: 'desc' } }, { id: 'desc' }],
-      take: 10,
       select: {
         id: true,
         amountPence: true,
         clientNumber: true,
         client: { select: { name: true, automatic: true } },
         treatmentType: { select: { name: true } },
-        workDay: { select: { occurredOn: true } },
+        workDay: {
+          select: {
+            occurredOn: true,
+            workplace: { select: { id: true, name: true } },
+          },
+        },
       },
     });
     const expenses = await this.prisma.expense.findMany({
       where: { userId },
       orderBy: [{ occurredOn: 'desc' }, { id: 'desc' }],
-      take: 10,
+      take: RECENT_LIMIT,
       select: {
         id: true,
         occurredOn: true,
@@ -272,47 +274,25 @@ export class TaxSummaryService {
       },
     });
 
-    const rows = [
-      ...logs.map((log) => {
-        const occurredOn = noonUtcToCivilDate(log.workDay.occurredOn);
-        return {
-          kind: 'treatment' as const,
-          occurredOn,
-          title: clientLabel(log.client, log.clientNumber),
-          detail: log.treatmentType?.name ?? 'Default rate',
-          amountPence: log.amountPence,
-          iso: isoDate(occurredOn),
-          id: log.id,
-        };
-      }),
-      ...expenses.map((expense) => {
-        const occurredOn = noonUtcToCivilDate(expense.occurredOn);
-        return {
-          kind: 'expense' as const,
-          occurredOn,
-          title: expense.payee,
-          detail: expense.detail,
-          amountPence: expense.amountPence,
-          iso: isoDate(occurredOn),
-          id: expense.id,
-        };
-      }),
-    ];
-    rows.sort((left, right) => {
-      if (left.iso !== right.iso) {
-        return right.iso.localeCompare(left.iso);
-      }
-      if (left.kind !== right.kind) {
-        return left.kind === 'treatment' ? -1 : 1;
-      }
-      return right.id - left.id;
-    });
-    return rows.slice(0, 10).map((row) => ({
-      kind: row.kind,
-      occurredOn: row.occurredOn,
-      title: row.title,
-      detail: row.detail,
-      amountPence: row.amountPence,
-    }));
+    return buildRecentActivity(
+      logs.map((log) => ({
+        id: log.id,
+        amountPence: log.amountPence,
+        clientNumber: log.clientNumber,
+        clientName: log.client.name,
+        automatic: log.client.automatic,
+        treatmentName: log.treatmentType?.name ?? null,
+        occurredOn: noonUtcToCivilDate(log.workDay.occurredOn),
+        workplaceId: log.workDay.workplace?.id ?? null,
+        workplaceName: log.workDay.workplace?.name ?? null,
+      })),
+      expenses.map((expense) => ({
+        id: expense.id,
+        occurredOn: noonUtcToCivilDate(expense.occurredOn),
+        payee: expense.payee,
+        detail: expense.detail,
+        amountPence: expense.amountPence,
+      })),
+    );
   }
 }
