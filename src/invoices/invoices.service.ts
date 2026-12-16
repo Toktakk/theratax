@@ -14,8 +14,10 @@ import {
   londonToday,
 } from '../tax-engine/tax-year.js';
 import { civilDateToNoonUtc, noonUtcToCivilDate } from '../work-days/dates.js';
+import { clientLabel } from '../treatments/client-label.js';
 import { buildLines, treatmentDescription } from './build-lines.js';
 import type { CreateInvoiceDto } from './dto/create-invoice.dto.js';
+import { invoiceCode } from './invoice-code.js';
 import { addCivilDays, resolvePeriod } from './period.js';
 import { invoiceHeader, renderInvoicePdf } from './render-pdf.js';
 
@@ -46,6 +48,26 @@ function isUniqueViolation(error: unknown): boolean {
     'code' in error &&
     error.code === 'P2002'
   );
+}
+
+function uniqueTargets(error: unknown): string[] {
+  if (
+    typeof error !== 'object' ||
+    error === null ||
+    !('code' in error) ||
+    error.code !== 'P2002' ||
+    !('meta' in error)
+  ) {
+    return [];
+  }
+  const meta = error.meta;
+  if (typeof meta !== 'object' || meta === null || !('target' in meta)) {
+    return [];
+  }
+  const target = meta.target;
+  if (Array.isArray(target)) return target.map((part) => String(part));
+  if (typeof target === 'string') return [target];
+  return [];
 }
 
 function isCalendarDate(civil: string): boolean {
@@ -121,8 +143,35 @@ export class InvoicesService {
     const draft = await this.draft(userId, dto);
     const issuedOn = londonToday();
     const dueOn = addCivilDays(issuedOn, 14);
-    try {
-      return await this.prisma.$transaction(async (tx) => {
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      try {
+        return await this.saveInvoice(userId, draft, issuedOn, dueOn);
+      } catch (error) {
+        if (error instanceof ConflictException) throw error;
+        const numberClash = uniqueTargets(error).some((field) =>
+          field.toLowerCase().includes('number'),
+        );
+        if (numberClash && attempt < 7) continue;
+        if (isUniqueViolation(error)) {
+          throw new ConflictException(
+            'An invoice already exists for that recipient and period',
+          );
+        }
+        throw error;
+      }
+    }
+    throw new ConflictException(
+      'An invoice already exists for that recipient and period',
+    );
+  }
+
+  private async saveInvoice(
+    userId: number,
+    draft: Draft,
+    issuedOn: string,
+    dueOn: string,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
         const existing = await tx.invoice.findFirst({
           where: {
             userId,
@@ -138,10 +187,9 @@ export class InvoicesService {
             'An invoice already exists for that recipient and period',
           );
         }
-        const count = await tx.invoice.count({ where: { userId } });
         const created = await tx.invoice.create({
           data: {
-            number: `INV-${String(count + 1).padStart(4, '0')}`,
+            number: invoiceCode(issuedOn),
             recipientType: draft.recipientType,
             recipientId: draft.recipientId,
             recipientName: draft.recipientName,
@@ -165,14 +213,6 @@ export class InvoicesService {
         });
         return toInvoice(created);
       });
-    } catch (error) {
-      if (isUniqueViolation(error)) {
-        throw new ConflictException(
-          'An invoice already exists for that recipient and period',
-        );
-      }
-      throw error;
-    }
   }
 
   async list(userId: number) {
@@ -222,6 +262,7 @@ export class InvoicesService {
       where: { id: userId },
       select: {
         name: true,
+        email: true,
         businessName: true,
         addressLine1: true,
         addressLine2: true,
@@ -239,8 +280,11 @@ export class InvoicesService {
       amountPence: invoice.amountPence,
       businessName: header.businessName,
       addressLines: header.addressLines,
+      email: user.email,
       issuedOn: invoice.issuedOn,
       dueOn: invoice.dueOn,
+      periodStart: invoice.periodStart,
+      periodEnd: invoice.periodEnd,
       lines: invoice.lines,
     });
   }
@@ -296,7 +340,7 @@ export class InvoicesService {
             workplaceRecipient,
             rows: day.treatmentLogs.map((log) => ({
               description: treatmentDescription({
-                clientName: log.client.name,
+                clientName: clientLabel(log.client, log.clientNumber),
                 treatmentTypeName: log.treatmentType?.name ?? null,
                 hours: log.hours,
                 minutes: log.minutes,
@@ -376,7 +420,8 @@ export class InvoicesService {
             hours: true,
             minutes: true,
             amountPence: true,
-            client: { select: { name: true } },
+            clientNumber: true,
+            client: { select: { name: true, automatic: true } },
             treatmentType: { select: { name: true } },
           },
         },

@@ -1,15 +1,16 @@
 import { Type } from 'class-transformer';
-import { ArrayNotEmpty, IsInt, Matches } from 'class-validator';
+import { IsArray, IsInt, IsOptional, Matches } from 'class-validator';
 
 export class PutWorkDayDto {
   @Matches(/^\d{2}-\d{2}-\d{4}$/)
   occurredOn: string;
 
+  @IsOptional()
   @Type(() => Number)
   @IsInt()
-  workplaceId: number;
+  workplaceId?: number;
 
-  @ArrayNotEmpty()
+  @IsArray()
   @IsInt({ each: true })
   clientIds: number[];
 }

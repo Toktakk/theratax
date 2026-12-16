@@ -1101,6 +1101,28 @@ a.accent {
   box-shadow: inset 0 0 0 1px var(--primary);
 }
 
+.log-page button.auto-client {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  margin: 0;
+  text-align: left;
+  font-weight: 650;
+  background: var(--mist);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.65rem 0.8rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.log-page button.auto-client.selected {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--secondary) 78%, white);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
 .client-picks {
   list-style: none;
   display: grid;
@@ -1127,6 +1149,11 @@ a.accent {
   border-color: var(--primary);
   background: color-mix(in srgb, var(--secondary) 78%, white);
   box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.client-picks button:disabled {
+  cursor: default;
+  opacity: 0.55;
 }
 
 .log-card button.primary {
@@ -1484,6 +1511,224 @@ label.quiet:has(input:disabled) {
 @media (max-width: 640px) {
   .expense-form {
     grid-template-columns: 1fr;
+  }
+}
+
+.invoice-page {
+  max-width: 68rem;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 2.25rem 1.5rem 4rem;
+  display: grid;
+  gap: 1.15rem;
+}
+
+.invoice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.invoice-page h1 {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.invoice-lead {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.invoice-page .metric-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.invoice-page .amount.paid {
+  color: var(--income);
+}
+
+.invoice-page .amount.overdue {
+  color: var(--danger);
+}
+
+.invoice-form {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1.4fr) 8rem 11rem auto;
+  gap: 0.85rem 0.75rem;
+  align-items: end;
+}
+
+.invoice-page .field label {
+  font-weight: 650;
+}
+
+.invoice-page input[type='date'],
+.invoice-page select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.8rem 0.85rem;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.invoice-page input[type='date']:focus,
+.invoice-page select:focus {
+  outline: 2px solid color-mix(in srgb, var(--primary) 35%, white);
+  border-color: var(--primary);
+}
+
+.invoice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.invoice-actions button {
+  min-height: 2.9rem;
+}
+
+.invoice-page button.primary:disabled,
+.invoice-page button.quiet:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.invoice-page button.primary:disabled[aria-busy='true'],
+.invoice-page button.quiet:disabled[aria-busy='true'] {
+  cursor: wait;
+}
+
+.invoice-form .form-error {
+  grid-column: 1 / -1;
+}
+
+.invoice-preview h2 {
+  margin: 0;
+}
+
+.invoice-preview-who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.85rem;
+  margin: 0.7rem 0 0;
+  color: var(--muted);
+}
+
+.invoice-lines {
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+}
+
+.invoice-lines li {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.invoice-line-date {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.invoice-lines .num,
+.invoice-total strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.invoice-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0.95rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.status.sent {
+  background: color-mix(in srgb, var(--primary) 14%, white);
+  color: var(--primary);
+}
+
+.status.paid {
+  background: color-mix(in srgb, var(--income) 16%, white);
+  color: var(--income);
+}
+
+.status.overdue {
+  background: color-mix(in srgb, var(--danger) 10%, white);
+  color: var(--danger);
+}
+
+.invoice-page .activity td:first-child,
+.invoice-page .activity td:nth-child(3),
+.invoice-page .activity td:nth-child(4) {
+  white-space: nowrap;
+}
+
+.invoice-number {
+  font-family: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.84rem;
+  letter-spacing: 0.01em;
+}
+
+.invoice-page .activity .form-error {
+  margin-top: 0.4rem;
+  white-space: normal;
+}
+
+.invoice-empty p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+@media (max-width: 980px) {
+  .invoice-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .invoice-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 800px) {
+  .invoice-page h1 {
+    font-size: 1.6rem;
+  }
+
+  .invoice-page .metric-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .invoice-lines li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .invoice-line-date {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .invoice-form {
+    grid-template-columns: 1fr;
+  }
+
+  .invoice-actions button {
+    flex: 1;
   }
 }
 

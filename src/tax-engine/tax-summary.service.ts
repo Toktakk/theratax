@@ -4,6 +4,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { clientLabel } from '../treatments/client-label.js';
 import { civilDateToNoonUtc, noonUtcToCivilDate } from '../work-days/dates.js';
 import { calculateTaxSummary } from './calculate-tax.js';
 import { calculateDayPay } from './day-pay.js';
@@ -252,7 +253,8 @@ export class TaxSummaryService {
       select: {
         id: true,
         amountPence: true,
-        client: { select: { name: true } },
+        clientNumber: true,
+        client: { select: { name: true, automatic: true } },
         treatmentType: { select: { name: true } },
         workDay: { select: { occurredOn: true } },
       },
@@ -276,7 +278,7 @@ export class TaxSummaryService {
         return {
           kind: 'treatment' as const,
           occurredOn,
-          title: log.client.name,
+          title: clientLabel(log.client, log.clientNumber),
           detail: log.treatmentType?.name ?? 'Default rate',
           amountPence: log.amountPence,
           iso: isoDate(occurredOn),

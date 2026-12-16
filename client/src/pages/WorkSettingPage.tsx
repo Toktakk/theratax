@@ -21,7 +21,7 @@ type WorkDayClient = {
 
 type WorkDay = {
   occurredOn: string
-  workplace: Named
+  workplace: Named | null
   clients: WorkDayClient[]
 }
 
@@ -102,13 +102,12 @@ export function WorkSettingPage() {
 
   const apiDate = toApiDate(dateText)
   const needsDirectory =
-    directoryState === 'ready' && (workplaces.length === 0 || clients.length === 0)
+    directoryState === 'ready' && workplaces.length === 0 && clients.length === 0
   const canSave =
     directoryState === 'ready' &&
     !needsDirectory &&
     apiDate !== null &&
-    workplaceId !== null &&
-    clientIds.length > 0 &&
+    (workplaceId !== null || clientIds.length > 0) &&
     !dayLoading &&
     !pending
 
@@ -143,7 +142,7 @@ export function WorkSettingPage() {
     api<WorkDay>(`/work-days?date=${encodeURIComponent(apiDate)}`)
       .then((day) => {
         if (gone) return
-        setWorkplaceId(day.workplace.id)
+        setWorkplaceId(day.workplace?.id ?? null)
         setClientIds(
           [...day.clients]
             .sort((a, b) => a.clientNumber - b.clientNumber)
@@ -172,7 +171,7 @@ export function WorkSettingPage() {
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!canSave || apiDate === null || workplaceId === null) return
+    if (!canSave || apiDate === null) return
     setPending(true)
     setError('')
     try {
@@ -180,8 +179,8 @@ export function WorkSettingPage() {
         method: 'PUT',
         body: {
           occurredOn: apiDate,
-          workplaceId,
           clientIds,
+          ...(workplaceId !== null ? { workplaceId } : {}),
         },
       })
       navigate(`/log?date=${encodeURIComponent(apiDate)}`)
@@ -198,7 +197,7 @@ export function WorkSettingPage() {
         <p className="gold-line">Step 1 of 2 · Daily setup</p>
         <h1>Where are you working today?</h1>
         <p className="lead">
-          You set this once after sign-in, and every row today uses this date and this workplace.
+          Pick a workplace, the clients for this day, or both. You set this once for the date.
         </p>
       </header>
       <form noValidate onSubmit={(event) => void onSubmit(event)}>
@@ -230,6 +229,9 @@ export function WorkSettingPage() {
               <label
                 key={place.id}
                 className={workplaceId === place.id ? 'choice selected' : 'choice'}
+                onClick={() => {
+                  if (workplaceId === place.id) setWorkplaceId(null)
+                }}
               >
                 <input
                   type="radio"
@@ -271,16 +273,16 @@ export function WorkSettingPage() {
           )}
         </fieldset>
         <p className="helper" id="day-helper">
-          One workplace is used for the whole work day, and you can pick several clients so you
-          can log them one at a time.
+          Choose a workplace, one or more clients, or both. Click a selected workplace again to
+          clear it. Client order is the number you log.
         </p>
         <Link className="add-link" to="/directory">
           + Add workplace or client
         </Link>
         {needsDirectory ? (
           <p className="notice" id="need-directory">
-            Add a workplace and at least one client on the <Link to="/directory">directory page</Link>{' '}
-            before you continue.
+            Add a workplace or a client on the <Link to="/directory">directory page</Link> before
+            you continue.
           </p>
         ) : null}
         <FormError message={error} />

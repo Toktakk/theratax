@@ -20,7 +20,7 @@ type WorkDayClientRow = {
 
 type WorkDayResponse = {
   occurredOn: string;
-  workplace: NamedRow;
+  workplace: NamedRow | null;
   clients: WorkDayClientRow[];
 };
 
@@ -52,22 +52,34 @@ export class WorkDaysService {
     if (new Set(dto.clientIds).size !== dto.clientIds.length) {
       throw new BadRequestException('A client id is listed more than once');
     }
+    const workplaceId = dto.workplaceId ?? null;
+    if (workplaceId === null && dto.clientIds.length === 0) {
+      throw new BadRequestException(
+        'Choose a workplace or at least one client',
+      );
+    }
 
     const occurredOn = civilDateToNoonUtc(dto.occurredOn);
 
     return this.prisma.$transaction(async (tx) => {
-      const workplace = await tx.workplace.findFirst({
-        where: { id: dto.workplaceId, userId },
-        select: { id: true, name: true },
-      });
-      if (!workplace) {
-        throw new NotFoundException();
+      let workplace: NamedRow | null = null;
+      if (workplaceId !== null) {
+        workplace = await tx.workplace.findFirst({
+          where: { id: workplaceId, userId },
+          select: { id: true, name: true },
+        });
+        if (!workplace) {
+          throw new NotFoundException();
+        }
       }
 
-      const ownedClients = await tx.client.findMany({
-        where: { userId, id: { in: dto.clientIds } },
-        select: { id: true, name: true },
-      });
+      const ownedClients =
+        dto.clientIds.length === 0
+          ? []
+          : await tx.client.findMany({
+              where: { userId, id: { in: dto.clientIds } },
+              select: { id: true, name: true },
+            });
       if (ownedClients.length !== dto.clientIds.length) {
         throw new NotFoundException();
       }
@@ -92,7 +104,7 @@ export class WorkDaysService {
         }
         await tx.workDay.update({
           where: { id: existing.id },
-          data: { workplaceId: workplace.id },
+          data: { workplaceId: workplace?.id ?? null },
         });
         await tx.workDayClient.deleteMany({
           where: { workDayId: existing.id },
@@ -100,19 +112,21 @@ export class WorkDaysService {
         workDayId = existing.id;
       } else {
         const created = await tx.workDay.create({
-          data: { occurredOn, userId, workplaceId: workplace.id },
+          data: { occurredOn, userId, workplaceId: workplace?.id ?? null },
           select: { id: true },
         });
         workDayId = created.id;
       }
 
-      await tx.workDayClient.createMany({
-        data: dto.clientIds.map((clientId, index) => ({
-          workDayId,
-          clientId,
-          clientNumber: index + 1,
-        })),
-      });
+      if (dto.clientIds.length > 0) {
+        await tx.workDayClient.createMany({
+          data: dto.clientIds.map((clientId, index) => ({
+            workDayId,
+            clientId,
+            clientNumber: index + 1,
+          })),
+        });
+      }
 
       return {
         occurredOn: noonUtcToCivilDate(occurredOn),
@@ -172,14 +186,21 @@ export class WorkDaysService {
     const clientIds = [
       ...new Set(day.treatmentLogs.map((log) => log.clientId)),
     ];
-    const recipient: Prisma.InvoiceWhereInput[] = [
-      { recipientType: 'workplace', recipientId: day.workplaceId },
-    ];
+    const recipient: Prisma.InvoiceWhereInput[] = [];
+    if (day.workplaceId !== null) {
+      recipient.push({
+        recipientType: 'workplace',
+        recipientId: day.workplaceId,
+      });
+    }
     if (clientIds.length > 0) {
       recipient.push({
         recipientType: 'client',
         recipientId: { in: clientIds },
       });
+    }
+    if (recipient.length === 0) {
+      return;
     }
     const invoice = await tx.invoice.findFirst({
       where: {

@@ -13,6 +13,7 @@ import {
   taxYearWindow,
 } from '../tax-engine/tax-year.js';
 import { civilDateToNoonUtc, noonUtcToCivilDate } from '../work-days/dates.js';
+import { clientLabel } from './client-label.js';
 import type { CreateTreatmentLogDto } from './dto/create-treatment-log.dto.js';
 
 const treatmentLogSelect = {
@@ -23,7 +24,7 @@ const treatmentLogSelect = {
   basePence: true,
   feePence: true,
   amountPence: true,
-  client: { select: { id: true, name: true } },
+  client: { select: { id: true, name: true, automatic: true } },
   treatmentType: {
     select: { id: true, name: true, hourlyRatePence: true },
   },
@@ -40,6 +41,8 @@ const treatmentLogSelect = {
 
 type NamedRow = { id: number; name: string };
 
+type ClientRow = NamedRow & { automatic: boolean };
+
 type TreatmentLogRow = {
   id: number;
   clientNumber: number;
@@ -48,12 +51,12 @@ type TreatmentLogRow = {
   basePence: number;
   feePence: number;
   amountPence: number;
-  client: NamedRow;
+  client: ClientRow;
   treatmentType: (NamedRow & { hourlyRatePence: number }) | null;
   additionalFee: (NamedRow & { amountPence: number }) | null;
   workDay: {
     occurredOn: Date;
-    workplace: NamedRow;
+    workplace: NamedRow | null;
   };
 };
 
@@ -71,7 +74,10 @@ function toTreatmentLog(row: TreatmentLogRow) {
     id: row.id,
     occurredOn: noonUtcToCivilDate(row.workDay.occurredOn),
     clientNumber: row.clientNumber,
-    client: row.client,
+    client: {
+      id: row.client.id,
+      name: clientLabel(row.client, row.clientNumber),
+    },
     workplace: row.workDay.workplace,
     treatmentType: row.treatmentType,
     additionalFee: row.additionalFee,
@@ -89,11 +95,24 @@ export class TreatmentsService {
 
   async create(userId: number, date: string, dto: CreateTreatmentLogDto) {
     const workDay = await this.findWorkDay(userId, date);
+    if (dto.clientNumber != null && dto.clientId != null) {
+      throw new BadRequestException('Enter a client number.');
+    }
+    if (dto.clientNumber == null) {
+      return this.createNext(
+        userId,
+        workDay.id,
+        workDay.user.defaultHourlyRatePence,
+        dto,
+        dto.clientId,
+      );
+    }
+    const clientNumber = dto.clientNumber;
     const link = await this.prisma.workDayClient.findUnique({
       where: {
         workDayId_clientNumber: {
           workDayId: workDay.id,
-          clientNumber: dto.clientNumber,
+          clientNumber,
         },
       },
       select: { clientId: true },
@@ -106,7 +125,7 @@ export class TreatmentsService {
       where: {
         workDayId_clientNumber: {
           workDayId: workDay.id,
-          clientNumber: dto.clientNumber,
+          clientNumber,
         },
       },
       select: { id: true },
@@ -138,7 +157,7 @@ export class TreatmentsService {
           basePence,
           feePence,
           amountPence: basePence + feePence,
-          clientNumber: dto.clientNumber,
+          clientNumber,
           userId,
           workDayId: workDay.id,
           clientId: link.clientId,
@@ -154,6 +173,109 @@ export class TreatmentsService {
       }
       throw error;
     }
+  }
+
+  private async createNext(
+    userId: number,
+    workDayId: number,
+    defaultHourlyRatePence: number,
+    dto: CreateTreatmentLogDto,
+    chosenClientId?: number,
+  ) {
+    if (dto.hours * 60 + dto.minutes === 0) {
+      throw new BadRequestException('Treatment time is empty');
+    }
+    const hourlyRatePence = await this.hourlyRatePence(
+      userId,
+      dto.treatmentTypeId,
+      defaultHourlyRatePence,
+    );
+    const feePence = await this.feePence(userId, dto.additionalFeeId);
+    const basePence = treatmentBasePence(
+      hourlyRatePence,
+      dto.hours,
+      dto.minutes,
+    );
+
+    return this.prisma.$transaction(async (tx) => {
+      const day = await tx.workDay.findFirst({
+        where: { id: workDayId, userId },
+        select: {
+          id: true,
+          workplaceId: true,
+          clients: {
+            orderBy: { clientNumber: 'asc' },
+            select: { clientId: true, clientNumber: true },
+          },
+        },
+      });
+      if (!day) {
+        throw new NotFoundException('Work day was not found');
+      }
+      if (day.workplaceId === null) {
+        throw new BadRequestException('Enter a client number.');
+      }
+
+      const logged = await tx.treatmentLog.findMany({
+        where: { workDayId: day.id },
+        select: { clientNumber: true },
+      });
+      const clientNumber =
+        logged.reduce((max, log) => Math.max(max, log.clientNumber), 0) + 1;
+
+      let clientId: number;
+      if (chosenClientId != null) {
+        const chosen = day.clients.find(
+          (client) => client.clientId === chosenClientId,
+        );
+        if (!chosen) {
+          throw new NotFoundException();
+        }
+        const already = await tx.treatmentLog.findFirst({
+          where: { workDayId: day.id, clientId: chosenClientId },
+          select: { id: true },
+        });
+        if (already) {
+          throw new ConflictException('That client is already logged');
+        }
+        clientId = chosenClientId;
+      } else {
+        const createdClient = await tx.client.create({
+          data: {
+            userId,
+            name: `~${day.id}-${clientNumber}`,
+            automatic: true,
+          },
+          select: { id: true },
+        });
+        clientId = createdClient.id;
+      }
+
+      try {
+        const created = await tx.treatmentLog.create({
+          data: {
+            hours: dto.hours,
+            minutes: dto.minutes,
+            basePence,
+            feePence,
+            amountPence: basePence + feePence,
+            clientNumber,
+            userId,
+            workDayId: day.id,
+            clientId,
+            treatmentTypeId: dto.treatmentTypeId ?? null,
+            additionalFeeId: dto.additionalFeeId ?? null,
+          },
+          select: treatmentLogSelect,
+        });
+        return toTreatmentLog(created);
+      } catch (error) {
+        if (isUniqueViolation(error)) {
+          throw new ConflictException('That client number is already logged');
+        }
+        throw error;
+      }
+    });
   }
 
   async summary(userId: number, date: string) {

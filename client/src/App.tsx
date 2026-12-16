@@ -6,6 +6,7 @@ import { DashboardPage } from './pages/DashboardPage.tsx'
 import { ExpensesPage } from './pages/ExpensesPage.tsx'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage.tsx'
 import { IncomePage } from './pages/IncomePage.tsx'
+import { InvoicesPage } from './pages/InvoicesPage.tsx'
 import { RegisterPage } from './pages/RegisterPage.tsx'
 import { ShellPage } from './pages/ShellPage.tsx'
 import { SignInPage } from './pages/SignInPage.tsx'
@@ -156,6 +157,8 @@ export default function App() {
                 <IncomePage />
               ) : item.to === '/expenses' ? (
                 <ExpensesPage />
+              ) : item.to === '/invoices' ? (
+                <InvoicesPage />
               ) : (
                 <ShellPage key={item.to} title={item.label} />
               )

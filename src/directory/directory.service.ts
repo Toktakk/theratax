@@ -126,7 +126,7 @@ export class DirectoryService {
 
   listClients(userId: number) {
     return this.prisma.client.findMany({
-      where: { userId },
+      where: { userId, automatic: false },
       select: { id: true, name: true },
       orderBy: { id: 'asc' },
     });
@@ -348,7 +348,10 @@ export class DirectoryService {
         row = await this.prisma.workplace.findFirst({ where, select });
         break;
       case 'client':
-        row = await this.prisma.client.findFirst({ where, select });
+        row = await this.prisma.client.findFirst({
+          where: { ...where, automatic: false },
+          select,
+        });
         break;
       case 'treatmentType':
         row = await this.prisma.treatmentType.findFirst({ where, select });

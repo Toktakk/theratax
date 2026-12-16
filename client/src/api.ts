@@ -71,3 +71,28 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
   if (!response.ok) throw new ApiError(readMessage(data), response.status)
   return data as T
 }
+
+/** Authenticated file body, such as an invoice PDF. Errors still use the JSON message. */
+export async function apiBlob(path: string): Promise<Blob> {
+  const headers = new Headers()
+  const token = readToken()
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+
+  const response = await fetch(`${API_BASE}${path}`, { headers })
+  if (response.status === 401 && token) onUnauthorized?.()
+
+  if (!response.ok) {
+    const text = await response.text()
+    let data: unknown = null
+    if (text) {
+      try {
+        data = JSON.parse(text) as unknown
+      } catch {
+        data = text
+      }
+    }
+    throw new ApiError(readMessage(data), response.status)
+  }
+
+  return response.blob()
+}

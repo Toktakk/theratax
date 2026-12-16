@@ -224,9 +224,9 @@ Lists are ordered by `id` ascending.
 }
 ```
 
-`clientIds` is a non-empty array of integers, with no duplicate ids. The order in the array is the client number: the first item is number 1. The workplace and the clients must belong to this account. Otherwise the result is `404`.
+`workplaceId` may be omitted. `clientIds` may be an empty array. At least one of them is required: a workplace, one or more clients, or both. `clientIds` has no duplicate ids. The order in the array is the client number: the first item is number 1. A workplace or client that does not belong to this account gets `404`. Sending neither gets `400` and `message` is `Choose a workplace or at least one client`.
 
-One user can have one work day per `occurredOn`. Calling again overwrites the workplace and the client list. The result is `200`.
+One user can have one work day per `occurredOn`. Calling again overwrites the workplace and the client list. The result is `200`. `workplace` is `null` when the day has clients only.
 
 ```json
 {
@@ -257,9 +257,9 @@ If a treatment row on that day points at a client who is not in the new list, th
 }
 ```
 
-`hours` is an integer greater than or equal to 0. `minutes` is an integer from 0 to 59. Total minutes must be greater than 0. `treatmentTypeId` and `additionalFeeId` may be omitted. When the treatment type is omitted, the user's `defaultHourlyRatePence` is used.
+`hours` is an integer greater than or equal to 0. `minutes` is an integer from 0 to 59. Total minutes must be greater than 0. `treatmentTypeId` and `additionalFeeId` may be omitted. When the treatment type is omitted, the user's `defaultHourlyRatePence` is used. `clientNumber` may be omitted when the work day has a workplace. The server then assigns the next number, `Client 1`, `Client 2`, and so on. `clientId` may be sent instead of `clientNumber` on that same day. The client must be on the work day, and the next number is saved under that name. A client who already has a row gets `409` and `message` is `That client is already logged`. A `clientId` that is not on the day gets `404`. Omitting `clientNumber` on a day with no workplace gets `400` and `message` is `Enter a client number.`
 
-The client number must match the order set on that day. Otherwise the result is `400` and `message` is `Client number is not on this work day`. The same number on the same day gets `409` and `message` is `That client number is already logged`. No work day gets `404`.
+When `clientNumber` is sent, it must match the order set on that day. Otherwise the result is `400` and `message` is `Client number is not on this work day`. The same number on the same day gets `409` and `message` is `That client number is already logged`. No work day gets `404`.
 
 The server calculates the money. The client cannot send `amountPence`.
 

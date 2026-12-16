@@ -17,7 +17,7 @@ type WorkDayClient = {
 
 type WorkDay = {
   occurredOn: string
-  workplace: Named
+  workplace: Named | null
   clients: WorkDayClient[]
 }
 
@@ -67,6 +67,10 @@ type ReadyDay = {
 }
 
 const MINUTE_CHOICES = [0, 15, 30, 45] as const
+
+function nextRunNumber(logs: TreatmentLog[]): number {
+  return logs.reduce((max, log) => Math.max(max, log.clientNumber), 0) + 1
+}
 
 function londonTodayApi(): string {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -130,12 +134,14 @@ export function AddTransactionPage() {
   const date = queryDate && isCivilDate(queryDate) ? queryDate : londonTodayApi()
   const settingHref = `/work-setting?date=${encodeURIComponent(date)}`
   const clientRef = useRef<HTMLInputElement>(null)
+  const hoursRef = useRef<HTMLInputElement>(null)
 
   const [ready, setReady] = useState<ReadyDay | null>(null)
   const [missing, setMissing] = useState(false)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [clientNumberText, setClientNumberText] = useState('')
+  const [pickedClientId, setPickedClientId] = useState<number | null>(null)
   const [hoursText, setHoursText] = useState('')
   const [minutesText, setMinutesText] = useState('')
   const [treatmentTypeId, setTreatmentTypeId] = useState('')
@@ -151,6 +157,7 @@ export function AddTransactionPage() {
     setReady(null)
     setFormError('')
     setClientNumberText('')
+    setPickedClientId(null)
     setHoursText('')
     setMinutesText('')
     setTreatmentTypeId('')
@@ -215,14 +222,19 @@ export function AddTransactionPage() {
     }
   }, [date])
 
+  useEffect(() => {
+    if (loading || !ready?.day.workplace) return
+    hoursRef.current?.focus()
+  }, [loading, date, ready])
+
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!ready || pending) return
-
-    const clientNumber = parseWhole(clientNumberText)
+    const autoClient = ready.day.workplace !== null
     const hours = parseWhole(hoursText)
     const minutes = parseWhole(minutesText)
-    if (clientNumber === null) {
+    const clientNumber = autoClient ? null : parseWhole(clientNumberText)
+    if (!autoClient && clientNumber === null) {
       setFormError('Enter a client number.')
       return
     }
@@ -240,12 +252,15 @@ export function AddTransactionPage() {
     }
 
     const body: {
-      clientNumber: number
+      clientNumber?: number
+      clientId?: number
       hours: number
       minutes: number
       treatmentTypeId?: number
       additionalFeeId?: number
-    } = { clientNumber, hours, minutes }
+    } = { hours, minutes }
+    if (clientNumber !== null) body.clientNumber = clientNumber
+    if (autoClient && pickedClientId !== null) body.clientId = pickedClientId
     if (treatmentTypeId !== '') body.treatmentTypeId = Number(treatmentTypeId)
     if (additionalFeeId !== '') body.additionalFeeId = Number(additionalFeeId)
 
@@ -256,11 +271,13 @@ export function AddTransactionPage() {
       const summary = await api<DaySummary>(`/work-days/${encodeURIComponent(date)}/summary`)
       setReady((current) => (current ? { ...current, summary } : current))
       setClientNumberText('')
+      setPickedClientId(null)
       setHoursText('')
       setMinutesText('')
       setTreatmentTypeId('')
       setAdditionalFeeId('')
-      clientRef.current?.focus()
+      if (autoClient) hoursRef.current?.focus()
+      else clientRef.current?.focus()
     } catch (err) {
       setFormError(err instanceof ApiError ? err.message : 'Could not save this client')
     } finally {
@@ -274,6 +291,11 @@ export function AddTransactionPage() {
   const logs = ready
     ? [...ready.summary.logs].sort((a, b) => a.clientNumber - b.clientNumber)
     : []
+  const autoClient = ready?.day.workplace != null
+  const nextNumber = nextRunNumber(logs)
+  const loggedClientIds = new Set(logs.map((log) => log.client.id))
+  const pickedClient = clients.find((client) => client.id === pickedClientId) ?? null
+  const saveBlocked = !autoClient && clients.length === 0
 
   return (
     <section className="log-page">
@@ -284,8 +306,12 @@ export function AddTransactionPage() {
           <>
             <p className="log-meta">
               <span>{displayDate(ready.day.occurredOn)}</span>
-              <span aria-hidden="true">·</span>
-              <span>{ready.day.workplace.name}</span>
+              {ready.day.workplace ? (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{ready.day.workplace.name}</span>
+                </>
+              ) : null}
             </p>
             <Link className="text-link" to={settingHref}>
               Edit work setting
@@ -310,50 +336,96 @@ export function AddTransactionPage() {
         <div className="log-layout">
           <form className="log-card" noValidate onSubmit={(event) => void onSubmit(event)}>
             <div className="field">
-              <label htmlFor="log-client">Client number</label>
-              <input
-                ref={clientRef}
-                id="log-client"
-                name="clientNumber"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                spellCheck={false}
-                value={clientNumberText}
-                onChange={(event) => {
-                  setClientNumberText(event.target.value.replace(/\D/g, '').slice(0, 4))
-                  setFormError('')
-                }}
-              />
-              {clients.length > 0 ? (
-                <ul className="client-picks" aria-label="Clients on this work day">
-                  {clients.map((client) => {
-                    const selected = clientNumberText === String(client.clientNumber)
-                    return (
-                      <li key={client.id}>
-                        <button
-                          type="button"
-                          className={selected ? 'selected' : undefined}
-                          aria-pressed={selected}
-                          onClick={() => {
-                            setClientNumberText(String(client.clientNumber))
-                            setFormError('')
-                          }}
-                        >
-                          <span className="client-number">{client.clientNumber}</span>
-                          {client.name}
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : null}
+              {autoClient ? (
+                <>
+                  <label id="log-client-label">Client</label>
+                  <button
+                    type="button"
+                    className={pickedClient ? 'auto-client' : 'auto-client selected'}
+                    aria-pressed={pickedClient === null}
+                    aria-labelledby="log-client-label"
+                    onClick={() => {
+                      setPickedClientId(null)
+                      setFormError('')
+                    }}
+                  >
+                    <span className="client-number">{nextNumber}</span>
+                    {pickedClient ? pickedClient.name : `Client ${nextNumber}`}
+                  </button>
+                  {clients.length > 0 ? (
+                    <ul className="client-picks" aria-label="Clients on this work day">
+                      {clients.map((client) => {
+                        const logged = loggedClientIds.has(client.id)
+                        const selected = pickedClientId === client.id
+                        return (
+                          <li key={client.id}>
+                            <button
+                              type="button"
+                              className={selected ? 'selected' : undefined}
+                              aria-pressed={selected}
+                              disabled={logged}
+                              onClick={() => {
+                                setPickedClientId(selected ? null : client.id)
+                                setFormError('')
+                              }}
+                            >
+                              {client.name}
+                            </button>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <label htmlFor="log-client">Client number</label>
+                  <input
+                    ref={clientRef}
+                    id="log-client"
+                    name="clientNumber"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={clientNumberText}
+                    onChange={(event) => {
+                      setClientNumberText(event.target.value.replace(/\D/g, '').slice(0, 4))
+                      setFormError('')
+                    }}
+                  />
+                  {clients.length > 0 ? (
+                    <ul className="client-picks" aria-label="Clients on this work day">
+                      {clients.map((client) => {
+                        const selected = clientNumberText === String(client.clientNumber)
+                        return (
+                          <li key={client.id}>
+                            <button
+                              type="button"
+                              className={selected ? 'selected' : undefined}
+                              aria-pressed={selected}
+                              onClick={() => {
+                                setClientNumberText(String(client.clientNumber))
+                                setFormError('')
+                              }}
+                            >
+                              <span className="client-number">{client.clientNumber}</span>
+                              {client.name}
+                            </button>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  ) : null}
+                </>
+              )}
             </div>
 
             <div className="time-grid">
               <div className="field">
                 <label htmlFor="log-hours">Hours</label>
                 <input
+                  ref={hoursRef}
                   id="log-hours"
                   name="hours"
                   type="text"
@@ -445,11 +517,27 @@ export function AddTransactionPage() {
             </div>
 
             <p className="helper">
+              {autoClient
+                ? clients.length > 0
+                  ? 'The next number is ready. Choose a name, or leave it and save. '
+                  : 'The client number is assigned for you. Enter the time and save. '
+                : null}
               Leaving the treatment type empty uses the default hourly rate of{' '}
               {formatPounds(ready.defaultHourlyRatePence)}.
             </p>
+            {!autoClient && clients.length === 0 ? (
+              <p className="notice">
+                This day has no clients yet. Add them in the work setting before you log a
+                treatment.
+              </p>
+            ) : null}
             <FormError message={formError} />
-            <button className="primary" type="submit" disabled={pending} aria-busy={pending || undefined}>
+            <button
+              className="primary"
+              type="submit"
+              disabled={pending || saveBlocked}
+              aria-busy={pending || undefined}
+            >
               Save client
             </button>
           </form>

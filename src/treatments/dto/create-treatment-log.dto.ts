@@ -2,9 +2,17 @@ import { Type } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
 
 export class CreateTreatmentLogDto {
+  @IsOptional()
   @Type(() => Number)
   @IsInt()
-  clientNumber: number;
+  @Min(1)
+  clientNumber?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  clientId?: number;
 
   @Type(() => Number)
   @IsInt()

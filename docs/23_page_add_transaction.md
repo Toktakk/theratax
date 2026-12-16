@@ -8,7 +8,9 @@ The API is `GET /work-days/:date/summary` and `POST /work-days/:date/logs`. The 
 
 Gold line `Quick daily log`. Heading `Add one client at a time`. A link `Edit work setting` back to `/work-setting` for the same day.
 
-Show the date and the workplace name from the work day. If `GET /work-days?date=` returns `404`, hide the form and give a button that goes to set the work day.
+Show the date and, when the work day has one, the workplace name. If `GET /work-days?date=` returns `404`, hide the form and give a button that goes to set the work day. If the day has no workplace and no clients, keep the form visible and leave Save client disabled.
+
+When the day has a workplace, do not ask the user to type a client number. Show the next number, then the hours field. After a save, that number advances. A workplace with no named clients runs `Client 1`, `Client 2`, and so on, and the request omits `clientNumber`. When the day also has named clients, show those names under the number. Leaving them unselected saves the next `Client` number. Choosing a name sends that `clientId`, and the same next number is saved under that name. A name that already has a row cannot be chosen again.
 
 The form:
 

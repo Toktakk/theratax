@@ -74,6 +74,7 @@ model Workplace {
 model Client {
   id             Int             @id @default(autoincrement())
   name           String
+  automatic      Boolean         @default(false)
   userId         Int
   user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   workDayClients WorkDayClient[]
@@ -109,8 +110,8 @@ model WorkDay {
   occurredOn    DateTime        @db.Date
   userId        Int
   user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
-  workplaceId   Int
-  workplace     Workplace       @relation(fields: [workplaceId], references: [id])
+  workplaceId   Int?
+  workplace     Workplace?      @relation(fields: [workplaceId], references: [id])
   clients       WorkDayClient[]
   treatmentLogs TreatmentLog[]
 
