@@ -5,7 +5,7 @@ export function AuthFrame({ children }: { children: ReactNode }) {
     <div className="auth">
       <section className="auth-brand">
         <div className="logo-lockup">
-          <img src="/logo-mark.svg?v=13" alt="" width="52" height="52" />
+          <img src="/logo-mark-on-primary.svg?v=4" alt="" width="36" height="36" />
           <h1>TheraTax</h1>
         </div>
         <h2>More time for your clients.</h2>
