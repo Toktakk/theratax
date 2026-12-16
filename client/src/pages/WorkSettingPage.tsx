@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ApiError, api } from '../api.ts'
 import { FormError } from '../FormError.tsx'
 
@@ -47,6 +47,24 @@ function digitsToDisplay(raw: string): string {
   return `${day}/${month}/${year}`
 }
 
+function displayFromApiDate(value: string | null): string | null {
+  if (!value) return null
+  const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value)
+  if (!match) return null
+  const day = Number(match[1])
+  const month = Number(match[2])
+  const year = Number(match[3])
+  const probe = new Date(Date.UTC(year, month - 1, day))
+  if (
+    probe.getUTCFullYear() !== year ||
+    probe.getUTCMonth() !== month - 1 ||
+    probe.getUTCDate() !== day
+  ) {
+    return null
+  }
+  return `${match[1]}/${match[2]}/${match[3]}`
+}
+
 function toApiDate(display: string): string | null {
   const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(display)
   if (!match) return null
@@ -66,7 +84,13 @@ function toApiDate(display: string): string | null {
 
 export function WorkSettingPage() {
   const navigate = useNavigate()
-  const [dateText, setDateText] = useState(londonTodayDisplay)
+  const [params] = useSearchParams()
+  const queriedDate = displayFromApiDate(params.get('date'))
+  const [dateText, setDateText] = useState(() => queriedDate ?? londonTodayDisplay())
+
+  useEffect(() => {
+    if (queriedDate) setDateText(queriedDate)
+  }, [queriedDate])
   const [workplaces, setWorkplaces] = useState<Named[]>([])
   const [clients, setClients] = useState<Named[]>([])
   const [directoryState, setDirectoryState] = useState<'loading' | 'ready' | 'error'>('loading')

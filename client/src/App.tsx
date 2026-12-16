@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BrowserRouter, NavLink, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router'
 import { api, setUnauthorizedHandler } from './api.ts'
+import { AddTransactionPage } from './pages/AddTransactionPage.tsx'
 import { DashboardPage } from './pages/DashboardPage.tsx'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage.tsx'
 import { RegisterPage } from './pages/RegisterPage.tsx'
@@ -147,6 +148,8 @@ export default function App() {
                 <WorkSettingPage />
               ) : item.to === '/dashboard' ? (
                 <DashboardPage />
+              ) : item.to === '/log' ? (
+                <AddTransactionPage />
               ) : (
                 <ShellPage key={item.to} title={item.label} />
               )

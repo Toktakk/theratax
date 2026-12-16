@@ -27,7 +27,8 @@ body {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 
@@ -958,6 +959,270 @@ a.accent {
   .auth-brand h2,
   .auth-intro h2 {
     font-size: 1.45rem;
+  }
+}
+
+.log-page {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 2.25rem 1.5rem 4rem;
+}
+
+.log-heading {
+  display: grid;
+  justify-items: start;
+  gap: 0.55rem;
+  margin-bottom: 1.35rem;
+}
+
+.log-page h1 {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.log-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+  margin: 0;
+  font-weight: 650;
+}
+
+.log-page .text-link,
+.log-page a:not(.primary) {
+  color: var(--primary);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.log-page a:not(.primary):hover {
+  text-decoration: underline;
+}
+
+.log-page .helper {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.log-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(17rem, 0.8fr);
+  gap: 1.15rem;
+  align-items: start;
+}
+
+.log-side {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.log-card {
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  padding: 1.2rem 1.25rem 1.3rem;
+}
+
+.log-card h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.log-page .field label {
+  font-weight: 650;
+}
+
+.log-page input[type='text'],
+.log-page select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.8rem 0.85rem;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.log-page input[type='text']:focus,
+.log-page select:focus,
+.minute:focus-visible,
+.client-picks button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--primary) 35%, white);
+  border-color: var(--primary);
+}
+
+.time-grid {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: start;
+}
+
+.minute-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.log-page .minute-row input[type='text'] {
+  width: 4.5rem;
+  flex: none;
+}
+
+.minute {
+  min-width: 2.6rem;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 999px;
+  padding: 0.45rem 0.7rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.minute.selected {
+  border-color: var(--primary);
+  background: var(--secondary);
+  color: var(--primary);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.client-picks {
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.15rem 0 0;
+  padding: 0;
+}
+
+.client-picks button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  text-align: left;
+  background: var(--mist);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.65rem 0.8rem;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.client-picks button.selected {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--secondary) 78%, white);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.log-card button.primary {
+  width: 100%;
+}
+
+.saved-list {
+  list-style: none;
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+}
+
+.saved-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.7rem;
+  align-items: center;
+}
+
+.saved-name,
+.saved-detail,
+.saved-amount {
+  margin: 0;
+}
+
+.saved-name {
+  font-weight: 650;
+}
+
+.saved-detail {
+  margin-top: 0.12rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.saved-amount {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.log-card .notice {
+  margin-top: 0.85rem;
+}
+
+.totals {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0;
+}
+
+.totals div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.totals dt {
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.totals dd {
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.totals .time dd {
+  color: var(--primary);
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+}
+
+.totals .receive dd {
+  color: var(--income);
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+}
+
+.pay-note {
+  margin: 0.95rem 0 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.missing-day {
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+}
+
+@media (max-width: 800px) {
+  .log-layout,
+  .time-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .log-page h1 {
+    font-size: 1.6rem;
   }
 }
 
