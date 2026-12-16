@@ -1732,6 +1732,177 @@ label.quiet:has(input:disabled) {
   }
 }
 
+.tax-page {
+  max-width: 68rem;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 2.25rem 1.5rem 4rem;
+  display: grid;
+  gap: 1.15rem;
+}
+
+.tax-heading {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.tax-page h1 {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.tax-page .lead {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.tax-warning {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 48%, white);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 16%, white);
+  line-height: 1.5;
+}
+
+.tax-hero {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  padding: 1.35rem 1.3rem 1.2rem;
+}
+
+.tax-owed {
+  margin: 0;
+  font-size: clamp(2.4rem, 5vw, 3.4rem);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+.tax-owed-note {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+}
+
+.set-aside-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin-top: 0.95rem;
+}
+
+.set-aside-fields .field label {
+  font-weight: 650;
+}
+
+.set-aside-fields input {
+  width: 7.5rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.8rem 0.85rem;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.set-aside-fields input:focus {
+  outline: 2px solid color-mix(in srgb, var(--primary) 35%, white);
+  border-color: var(--primary);
+}
+
+.tax-page .tax-saved {
+  margin: 0;
+  color: var(--income);
+  font-weight: 650;
+}
+
+.tax-page .track {
+  margin-top: 0.15rem;
+}
+
+.set-aside-short {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.set-aside-short p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.set-aside-gap {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.tax-calc {
+  display: grid;
+  margin: 0.85rem 0 0;
+}
+
+.tax-calc div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.tax-calc dt {
+  color: var(--muted);
+}
+
+.tax-calc dd {
+  margin: 0;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.tax-assumptions {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.9rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.tax-assumptions li {
+  line-height: 1.5;
+}
+
+.tax-dates {
+  display: grid;
+  gap: 0.85rem;
+  list-style: none;
+  margin: 0.95rem 0 0;
+  padding: 0;
+}
+
+.tax-dates li {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.tax-dates time {
+  font-weight: 650;
+}
+
+.tax-dates span {
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+@media (max-width: 800px) {
+  .tax-page h1 {
+    font-size: 1.6rem;
+  }
+}
+
 @media (max-width: 480px) {
   .form-row {
     grid-template-columns: 1fr;

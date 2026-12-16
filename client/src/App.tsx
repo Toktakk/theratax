@@ -10,6 +10,7 @@ import { InvoicesPage } from './pages/InvoicesPage.tsx'
 import { RegisterPage } from './pages/RegisterPage.tsx'
 import { ShellPage } from './pages/ShellPage.tsx'
 import { SignInPage } from './pages/SignInPage.tsx'
+import { TaxSummaryPage } from './pages/TaxSummaryPage.tsx'
 import { WorkSettingPage } from './pages/WorkSettingPage.tsx'
 import { clearSession, readToken } from './session.ts'
 
@@ -159,6 +160,8 @@ export default function App() {
                 <ExpensesPage />
               ) : item.to === '/invoices' ? (
                 <InvoicesPage />
+              ) : item.to === '/tax' ? (
+                <TaxSummaryPage />
               ) : (
                 <ShellPage key={item.to} title={item.label} />
               )

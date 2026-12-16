@@ -4,18 +4,13 @@ import { randomBytes } from 'node:crypto';
 const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
 /**
- * A unique invoice reference for one issue date, such as TX-261216-7K3M9Q.
- * This is not a counter. Two calls on the same day differ in the last six characters.
+ * A unique invoice reference, such as TX-7K3M9Q.
+ * This is not a counter. The issued date stays on the invoice, not in the code.
  */
-export function invoiceCode(
-  issuedOn: string,
-  bytes: Uint8Array = randomBytes(6),
-): string {
-  const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(issuedOn);
-  const stamp = match ? `${match[3].slice(2)}${match[2]}${match[1]}` : '000000';
+export function invoiceCode(bytes: Uint8Array = randomBytes(6)): string {
   let suffix = '';
   for (let index = 0; index < 6; index += 1) {
     suffix += ALPHABET[(bytes[index] ?? 0) % ALPHABET.length];
   }
-  return `TX-${stamp}-${suffix}`;
+  return `TX-${suffix}`;
 }

@@ -189,7 +189,7 @@ export class InvoicesService {
         }
         const created = await tx.invoice.create({
           data: {
-            number: invoiceCode(issuedOn),
+            number: invoiceCode(),
             recipientType: draft.recipientType,
             recipientId: draft.recipientId,
             recipientName: draft.recipientName,

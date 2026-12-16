@@ -1,20 +1,19 @@
 import { invoiceCode } from './invoice-code.js';
 
 describe('invoiceCode', () => {
-  it('uses the issue date and a readable code, not a sequence', () => {
-    const code = invoiceCode('16-12-2026', Uint8Array.of(0, 1, 10, 17, 20, 31));
-    expect(code).toBe('TX-261216-01AHMZ');
+  it('uses a short readable code, not a date or a sequence', () => {
+    const code = invoiceCode(Uint8Array.of(0, 1, 10, 17, 20, 31));
+    expect(code).toBe('TX-01AHMZ');
     expect(code).not.toMatch(/^INV-/);
-    expect(code).toMatch(/^TX-\d{6}-[0-9A-HJKMNP-TV-Z]{6}$/);
+    expect(code).not.toMatch(/\d{6}/);
+    expect(code).toMatch(/^TX-[0-9A-HJKMNP-TV-Z]{6}$/);
   });
 
-  it('does not repeat a code for the same day', () => {
-    const codes = new Set(
-      Array.from({ length: 200 }, () => invoiceCode('18-11-2026')),
-    );
+  it('does not repeat a code', () => {
+    const codes = new Set(Array.from({ length: 200 }, () => invoiceCode()));
     expect(codes.size).toBe(200);
     for (const code of codes) {
-      expect(code.startsWith('TX-261118-')).toBe(true);
+      expect(code).toMatch(/^TX-[0-9A-HJKMNP-TV-Z]{6}$/);
       expect(code).not.toBe('INV-0001');
     }
   });
