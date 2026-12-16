@@ -14,13 +14,13 @@ Cards:
 - This month, from `incomeThisMonthPence`.
 - Total time, from the sum of hours and minutes of the rows in that year. This can come from the table, because a guarantee top-up has no time.
 
-Table columns: date, client name, detail, amount as a positive. Detail is the treatment type name, or `Default rate` when `treatmentType` is `null`. Keep the order the API sent. Do not re-sort so that the same day's numbers swap.
+Table columns: date, client, detail, amount as a positive. Automatic clients at one workplace on the same day are one row. The client column is the workplace name, the detail is the client count such as `5 clients`, and the amount is the sum of those treatment charges. A named client stays its own row, including on a day that also has a workplace. For that row, detail is the treatment type name, or `Default rate` when `treatmentType` is `null`. Keep the order the API sent. Fold later automatic clients of that workplace into the first row for the day. Do not re-sort so that the same day's numbers swap.
 
 With no rows, show a sentence that there is no income this year yet, and a button to go and log.
 
 ## Pass check
 
-On a date whose treatment total is below the guarantee, the year card equals the money received for that day. It does not equal the table sum alone. A small line under the year card says the guarantee top-up is already included in this total. Each table row is still that person's treatment charge.
+On a date whose treatment total is below the guarantee, the year card equals the money received for that day. It does not equal the table sum alone. A small line under the year card says the guarantee top-up is already included in this total. A workplace row is the sum of that day's automatic clients. A named client row is still that person's treatment charge.
 
 The table has no row named `Guarantee top-up`.
 

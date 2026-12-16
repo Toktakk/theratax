@@ -3,17 +3,29 @@ import { ApiError, api } from '../api.ts'
 import { FormError } from '../FormError.tsx'
 import { browserDateToApi, displayDate, formatPounds, penceFromParts } from '../format.ts'
 
+type ExpenseTreatment = 'allowable' | 'business_share' | 'not_allowable'
+
+type ExpenseCategoryInfo = {
+  id: string
+  label: string
+  treatment: ExpenseTreatment
+  hint: string
+}
+
 type ExpenseRow = {
   id: number
   occurredOn: string
   payee: string
   detail: string
   amountPence: number
+  category: string
+  treatment: ExpenseTreatment
   hasReceipt: boolean
 }
 
 type ExpenseList = {
   taxYear: string
+  categories: ExpenseCategoryInfo[]
   rows: ExpenseRow[]
 }
 
@@ -74,6 +86,23 @@ function formatExpense(pence: number): string {
   return `−${formatPounds(pence)}`
 }
 
+const CATEGORY_GROUPS: { treatment: ExpenseTreatment; label: string }[] = [
+  { treatment: 'allowable', label: 'Allowable in full' },
+  { treatment: 'business_share', label: 'Business share only' },
+]
+
+function treatmentLabel(treatment: ExpenseTreatment): string {
+  if (treatment === 'business_share') return 'Business share'
+  if (treatment === 'not_allowable') return 'Not deductible'
+  return 'Allowable'
+}
+
+function treatmentClass(treatment: ExpenseTreatment): string {
+  if (treatment === 'business_share') return 'status share'
+  if (treatment === 'not_allowable') return 'status blocked'
+  return 'status allowable'
+}
+
 export function ExpensesPage() {
   const payeeRef = useRef<HTMLInputElement>(null)
   const [expenses, setExpenses] = useState<ExpenseList | null>(null)
@@ -81,6 +110,7 @@ export function ExpensesPage() {
   const [loading, setLoading] = useState(true)
   const [date, setDate] = useState(londonTodayInput)
   const [payee, setPayee] = useState('')
+  const [category, setCategory] = useState('')
   const [detail, setDetail] = useState('')
   const [pounds, setPounds] = useState('')
   const [pence, setPence] = useState('')
@@ -88,6 +118,8 @@ export function ExpensesPage() {
   const [pending, setPending] = useState(false)
   const [attachingId, setAttachingId] = useState<number | null>(null)
   const [receiptError, setReceiptError] = useState<{ id: number; message: string } | null>(null)
+  const [categoryError, setCategoryError] = useState<{ id: number; message: string } | null>(null)
+  const [savingCategoryId, setSavingCategoryId] = useState<number | null>(null)
   const [previews, setPreviews] = useState<Record<number, string>>({})
 
   useEffect(() => {
@@ -132,6 +164,10 @@ export function ExpensesPage() {
       setFormError('Enter a payee.')
       return
     }
+    if (category === '') {
+      setFormError('Choose an expense type.')
+      return
+    }
     if (detailText === '') {
       setFormError('Enter a detail.')
       return
@@ -159,6 +195,7 @@ export function ExpensesPage() {
           payee: payeeName,
           detail: detailText,
           amountPence: penceFromParts(poundPart, pencePart),
+          category,
         },
       })
       try {
@@ -170,11 +207,12 @@ export function ExpensesPage() {
                 ...current,
                 rows: [created, ...current.rows.filter((row) => row.id !== created.id)],
               }
-            : { taxYear: '2026-27', rows: [created] },
+            : { taxYear: '2026-27', categories: [], rows: [created] },
         )
       }
       setDate(londonTodayInput())
       setPayee('')
+      setCategory('')
       setDetail('')
       setPounds('')
       setPence('')
@@ -183,6 +221,26 @@ export function ExpensesPage() {
       setFormError(err instanceof ApiError ? err.message : 'Could not save this expense')
     } finally {
       setPending(false)
+    }
+  }
+
+  async function changeCategory(rowId: number, next: string) {
+    if (next === '' || savingCategoryId !== null) return
+    setSavingCategoryId(rowId)
+    setCategoryError(null)
+    try {
+      await api<ExpenseRow>(`/expenses/${rowId}`, {
+        method: 'PATCH',
+        body: { category: next },
+      })
+      await reloadList()
+    } catch (err) {
+      setCategoryError({
+        id: rowId,
+        message: err instanceof ApiError ? err.message : 'Could not change this expense type',
+      })
+    } finally {
+      setSavingCategoryId(null)
     }
   }
 
@@ -299,6 +357,32 @@ export function ExpensesPage() {
           />
         </div>
         <div className="field">
+          <label htmlFor="expense-category">Type</label>
+          <select
+            id="expense-category"
+            name="category"
+            value={category}
+            aria-describedby={category === '' ? undefined : 'expense-category-hint'}
+            onChange={(event) => {
+              setCategory(event.target.value)
+              setFormError('')
+            }}
+          >
+            <option value="">Choose a type</option>
+            {CATEGORY_GROUPS.map((group) => (
+              <optgroup key={group.treatment} label={group.label}>
+                {expenses.categories
+                  .filter((item) => item.treatment === group.treatment)
+                  .map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.label}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+        </div>
+        <div className="field">
           <label htmlFor="expense-payee">Payee</label>
           <input
             ref={payeeRef}
@@ -327,52 +411,61 @@ export function ExpensesPage() {
             }}
           />
         </div>
-        <div className="field">
-          <label htmlFor="expense-pounds">Pounds</label>
-          <input
-            id="expense-pounds"
-            name="pounds"
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            spellCheck={false}
-            value={pounds}
-            onChange={(event) => {
-              setPounds(event.target.value.replace(/\D/g, '').slice(0, 7))
-              setFormError('')
-            }}
-          />
+        <div className="expense-money">
+          <div className="field">
+            <label htmlFor="expense-pounds">Pounds</label>
+            <input
+              id="expense-pounds"
+              name="pounds"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              spellCheck={false}
+              value={pounds}
+              onChange={(event) => {
+                setPounds(event.target.value.replace(/\D/g, '').slice(0, 7))
+                setFormError('')
+              }}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="expense-pence">Pence</label>
+            <input
+              id="expense-pence"
+              name="pence"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              spellCheck={false}
+              value={pence}
+              onChange={(event) => {
+                setPence(event.target.value.replace(/\D/g, '').slice(0, 3))
+                setFormError('')
+              }}
+            />
+          </div>
+          <button className="primary" type="submit" disabled={pending} aria-busy={pending || undefined}>
+            Save
+          </button>
         </div>
-        <div className="field">
-          <label htmlFor="expense-pence">Pence</label>
-          <input
-            id="expense-pence"
-            name="pence"
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            spellCheck={false}
-            value={pence}
-            onChange={(event) => {
-              setPence(event.target.value.replace(/\D/g, '').slice(0, 3))
-              setFormError('')
-            }}
-          />
-        </div>
-        <button className="primary" type="submit" disabled={pending} aria-busy={pending || undefined}>
-          Save
-        </button>
+        {category === '' ? null : (
+          <p id="expense-category-hint" className="expense-hint">
+            {expenses.categories.find((item) => item.id === category)?.hint}
+          </p>
+        )}
         <FormError message={formError} />
       </form>
 
       <div className="metric-grid">
         <article className="metric">
-          <h2>Year total</h2>
+          <h2>Logged</h2>
           <p className="amount spent">{formatPounds(yearPence)}</p>
+          <p className="sub">Everything saved this year</p>
         </article>
         <article className="metric">
           <h2>This month</h2>
           <p className="amount spent">{formatPounds(monthPence)}</p>
+          <p className="sub">Logged this month</p>
         </article>
         <article className="metric">
           <h2>Receipts</h2>
@@ -398,6 +491,7 @@ export function ExpensesPage() {
                   <th scope="col">Date</th>
                   <th scope="col">Payee</th>
                   <th scope="col">Detail</th>
+                  <th scope="col">Type</th>
                   <th scope="col">Status</th>
                   <th scope="col" className="num">
                     Amount
@@ -422,6 +516,32 @@ export function ExpensesPage() {
                       ) : null}
                     </td>
                     <td>{row.detail}</td>
+                    <td>
+                      <div className="expense-type">
+                        <select
+                          aria-label={`Type for ${row.payee}`}
+                          value={row.category}
+                          disabled={savingCategoryId === row.id}
+                          onChange={(event) => void changeCategory(row.id, event.target.value)}
+                        >
+                          {CATEGORY_GROUPS.map((group) => (
+                            <optgroup key={group.treatment} label={group.label}>
+                              {expenses.categories
+                                .filter((item) => item.treatment === group.treatment)
+                                .map((item) => (
+                                  <option key={item.id} value={item.id}>
+                                    {item.label}
+                                  </option>
+                                ))}
+                            </optgroup>
+                          ))}
+                        </select>
+                        {row.treatment === 'allowable' ? null : (
+                          <span className={treatmentClass(row.treatment)}>{treatmentLabel(row.treatment)}</span>
+                        )}
+                        {categoryError?.id === row.id ? <FormError message={categoryError.message} /> : null}
+                      </div>
+                    </td>
                     <td>
                       <span className={row.hasReceipt ? 'status filed' : 'status needed'}>
                         {row.hasReceipt ? 'Receipt filed' : 'Receipt needed'}

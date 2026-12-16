@@ -68,7 +68,7 @@ export function formatPounds(pence: number): string {
 }
 
 const ASSUMPTION_INCOME =
-  'Income counts when a work day has at least one treatment log, including any guarantee top-up. Expenses count when they are logged. Marking an invoice paid does not change these totals.';
+  'Income counts when a work day has at least one treatment log, including any guarantee top-up. Allowable expenses count when they are logged, including the business share entered for phone, home, and travel. Personal costs do not reduce these totals. Marking an invoice paid does not change them.';
 
 const ASSUMPTION_RELIEFS =
   'Student loans, pension contributions, Marriage Allowance, and other reliefs are not applied.';

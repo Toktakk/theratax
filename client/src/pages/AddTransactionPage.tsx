@@ -66,7 +66,7 @@ type ReadyDay = {
   defaultHourlyRatePence: number
 }
 
-const MINUTE_CHOICES = [0, 15, 30, 45] as const
+const MINUTE_CHOICES = [15, 30, 45] as const
 
 function nextRunNumber(logs: TreatmentLog[]): number {
   return logs.reduce((max, log) => Math.max(max, log.clientNumber), 0) + 1
@@ -232,14 +232,18 @@ export function AddTransactionPage() {
     if (!ready || pending) return
     const autoClient = ready.day.workplace !== null
     const hours = parseWhole(hoursText)
-    const minutes = parseWhole(minutesText)
+    const minutes = minutesText === '' ? 0 : parseWhole(minutesText)
     const clientNumber = autoClient ? null : parseWhole(clientNumberText)
     if (!autoClient && clientNumber === null) {
       setFormError('Enter a client number.')
       return
     }
-    if (hours === null || minutes === null) {
-      setFormError('Enter hours and minutes.')
+    if (hours === null) {
+      setFormError('Enter hours.')
+      return
+    }
+    if (minutes === null) {
+      setFormError('Minutes are from 0 to 59.')
       return
     }
     if (minutes > 59) {

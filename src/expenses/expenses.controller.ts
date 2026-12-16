@@ -5,6 +5,7 @@ import {
   HttpCode,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
   UploadedFile,
@@ -17,6 +18,7 @@ import { CurrentUser } from '../auth/current-user.decorator.js';
 import { SessionGuard } from '../auth/session.guard.js';
 import { UploadService } from '../upload/upload.service.js';
 import { CreateExpenseDto } from './dto/create-expense.dto.js';
+import { UpdateExpenseCategoryDto } from './dto/update-expense-category.dto.js';
 import { TaxYearQueryDto } from './dto/tax-year-query.dto.js';
 import { ExpensesService } from './expenses.service.js';
 
@@ -37,6 +39,15 @@ export class ExpensesController {
   @Get('expenses')
   list(@CurrentUser() userId: number, @Query() query: TaxYearQueryDto) {
     return this.expenses.list(userId, query.taxYear);
+  }
+
+  @Patch('expenses/:id')
+  updateCategory(
+    @CurrentUser() userId: number,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateExpenseCategoryDto,
+  ) {
+    return this.expenses.updateCategory(userId, id, dto.category);
   }
 
   @Get('expenses/:id')

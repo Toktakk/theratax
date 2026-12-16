@@ -44,6 +44,30 @@ enum InvoiceStatus {
   paid
 }
 
+enum ExpenseCategory {
+  treatment_supplies
+  laundry
+  cleaning_and_waste
+  room_hire
+  equipment
+  uniform
+  insurance
+  staff_and_cover
+  membership_cpd
+  dbs_check
+  advertising
+  music_licence
+  software
+  bank_charges
+  loan_interest
+  accountancy
+  parking_tolls
+  overnight_stay
+  phone_internet
+  use_of_home
+  travel
+}
+
 model Session {
   id        Int      @id @default(autoincrement())
   token     String   @unique
@@ -111,7 +135,7 @@ model WorkDay {
   userId        Int
   user          User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   workplaceId   Int?
-  workplace     Workplace?      @relation(fields: [workplaceId], references: [id])
+  workplace     Workplace?      @relation(fields: [workplaceId], references: [id], onDelete: Restrict)
   clients       WorkDayClient[]
   treatmentLogs TreatmentLog[]
 
@@ -153,13 +177,14 @@ model TreatmentLog {
 }
 
 model Expense {
-  id          Int      @id @default(autoincrement())
-  occurredOn  DateTime @db.Date
+  id          Int             @id @default(autoincrement())
+  occurredOn  DateTime        @db.Date
   payee       String
   detail      String
   amountPence Int
+  category    ExpenseCategory
   userId      Int
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   receipt     Receipt?
 
   @@index([userId, occurredOn])

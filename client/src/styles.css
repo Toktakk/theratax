@@ -1383,9 +1383,24 @@ a.accent {
 
 .expense-form {
   display: grid;
-  grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1.2fr) 6.5rem 5.5rem auto;
+  grid-template-columns: 11rem minmax(13rem, 1.15fr) minmax(0, 1fr) minmax(0, 1.15fr);
   gap: 0.85rem 0.75rem;
   align-items: end;
+}
+
+.expense-money {
+  display: grid;
+  grid-template-columns: 6.5rem 5.5rem auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.expense-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
 }
 
 .expense-page .field label {
@@ -1393,7 +1408,8 @@ a.accent {
 }
 
 .expense-page input[type='text'],
-.expense-page input[type='date'] {
+.expense-page input[type='date'],
+.expense-page select {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -1403,7 +1419,8 @@ a.accent {
 }
 
 .expense-page input[type='text']:focus,
-.expense-page input[type='date']:focus {
+.expense-page input[type='date']:focus,
+.expense-page select:focus {
   outline: 2px solid color-mix(in srgb, var(--primary) 35%, white);
   border-color: var(--primary);
 }
@@ -1418,6 +1435,17 @@ a.accent {
 
 .expense-page .activity td:first-child {
   white-space: nowrap;
+}
+
+.expense-page .activity select {
+  min-width: 11rem;
+  padding: 0.45rem 0.55rem;
+}
+
+.expense-type {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: start;
 }
 
 .expense-page .activity .num.negative {
@@ -1439,7 +1467,8 @@ a.accent {
   white-space: nowrap;
 }
 
-.status.filed {
+.status.filed,
+.status.allowable {
   background: color-mix(in srgb, var(--income) 16%, white);
   color: #047857;
 }
@@ -1447,6 +1476,16 @@ a.accent {
 .status.needed {
   background: color-mix(in srgb, var(--danger) 10%, white);
   color: var(--danger);
+}
+
+.status.share {
+  background: color-mix(in srgb, var(--accent) 22%, white);
+  color: #9a3412;
+}
+
+.status.blocked {
+  background: var(--secondary);
+  color: var(--muted);
 }
 
 .row-actions {
@@ -1501,8 +1540,13 @@ label.quiet:has(input:disabled) {
     grid-template-columns: 1fr 1fr;
   }
 
-  .expense-form button.primary {
+  .expense-money {
     grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr auto;
+  }
+
+  .expense-page .metric-grid {
+    grid-template-columns: 1fr 1fr;
   }
 }
 
@@ -1510,14 +1554,12 @@ label.quiet:has(input:disabled) {
   .expense-page h1 {
     font-size: 1.6rem;
   }
-
-  .expense-page .metric-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 @media (max-width: 640px) {
-  .expense-form {
+  .expense-form,
+  .expense-money,
+  .expense-page .metric-grid {
     grid-template-columns: 1fr;
   }
 }

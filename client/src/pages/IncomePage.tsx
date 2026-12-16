@@ -12,10 +12,19 @@ type Named = {
 type IncomeRow = {
   id: number
   occurredOn: string
-  client: Named
+  client: Named & { automatic: boolean }
+  workplace: Named | null
   treatmentType: { id: number; name: string } | null
   hours: number
   minutes: number
+  amountPence: number
+}
+
+type TableRow = {
+  key: string
+  occurredOn: string
+  clientName: string
+  detail: string
   amountPence: number
 }
 
@@ -36,8 +45,46 @@ type Dashboard = {
 
 const TAX_YEAR = 2026
 
-function rowDetail(row: IncomeRow): string {
-  return row.treatmentType?.name ?? 'Default rate'
+function clientCountDetail(count: number): string {
+  return count === 1 ? '1 client' : `${count} clients`
+}
+
+function incomeTableRows(rows: IncomeRow[]): TableRow[] {
+  const table: TableRow[] = []
+  const groups = new Map<string, TableRow & { count: number }>()
+
+  for (const row of rows) {
+    if (row.client.automatic && row.workplace) {
+      const key = `${row.occurredOn}:${row.workplace.id}`
+      const existing = groups.get(key)
+      if (existing) {
+        existing.amountPence += row.amountPence
+        existing.count += 1
+        existing.detail = clientCountDetail(existing.count)
+        continue
+      }
+      const summary = {
+        key,
+        occurredOn: row.occurredOn,
+        clientName: row.workplace.name,
+        detail: clientCountDetail(1),
+        amountPence: row.amountPence,
+        count: 1,
+      }
+      groups.set(key, summary)
+      table.push(summary)
+      continue
+    }
+    table.push({
+      key: String(row.id),
+      occurredOn: row.occurredOn,
+      clientName: row.client.name,
+      detail: row.treatmentType?.name ?? 'Default rate',
+      amountPence: row.amountPence,
+    })
+  }
+
+  return table
 }
 
 function formatDuration(totalMinutes: number): string {
@@ -91,6 +138,7 @@ export function IncomePage() {
     (sum, row) => sum + row.hours * 60 + row.minutes,
     0,
   )
+  const tableRows = incomeTableRows(income.rows)
   const range = `${displayDate(summary.periodStart)} – ${displayDate(summary.periodEnd)}`
 
   return (
@@ -117,7 +165,7 @@ export function IncomePage() {
         </article>
         <article className="metric">
           <h2>Total time</h2>
-          <p className="amount">{formatDuration(totalMinutes)}</p>
+          <p className="amount time">{formatDuration(totalMinutes)}</p>
         </article>
       </div>
 
@@ -146,11 +194,11 @@ export function IncomePage() {
                 </tr>
               </thead>
               <tbody>
-                {income.rows.map((row) => (
-                  <tr key={row.id}>
+                {tableRows.map((row) => (
+                  <tr key={row.key}>
                     <td>{displayDate(row.occurredOn)}</td>
-                    <td>{row.client.name}</td>
-                    <td>{rowDetail(row)}</td>
+                    <td>{row.clientName}</td>
+                    <td>{row.detail}</td>
                     <td className="num positive">{formatPounds(row.amountPence)}</td>
                   </tr>
                 ))}

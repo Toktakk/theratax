@@ -77,6 +77,7 @@ function toTreatmentLog(row: TreatmentLogRow) {
     client: {
       id: row.client.id,
       name: clientLabel(row.client, row.clientNumber),
+      automatic: row.client.automatic,
     },
     workplace: row.workDay.workplace,
     treatmentType: row.treatmentType,

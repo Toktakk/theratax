@@ -11,6 +11,7 @@ import {
   taxYearWindow,
 } from '../tax-engine/tax-year.js';
 import { civilDateToNoonUtc, noonUtcToCivilDate } from '../work-days/dates.js';
+import { EXPENSE_CATEGORIES, expenseCategory } from './expense-categories.js';
 import type { CreateExpenseDto } from './dto/create-expense.dto.js';
 
 const expenseInclude = { receipt: true } as const;
@@ -21,16 +22,20 @@ type ExpenseRow = {
   payee: string;
   detail: string;
   amountPence: number;
+  category: string;
   receipt: { expenseId: number } | null;
 };
 
 function toExpense(row: ExpenseRow) {
+  const category = expenseCategory(row.category);
   return {
     id: row.id,
     occurredOn: noonUtcToCivilDate(row.occurredOn),
     payee: row.payee,
     detail: row.detail,
     amountPence: row.amountPence,
+    category: row.category,
+    treatment: category?.treatment ?? 'not_allowable',
     hasReceipt: row.receipt != null,
   };
 }
@@ -49,6 +54,7 @@ export class ExpensesService {
         payee: dto.payee,
         detail: dto.detail,
         amountPence: dto.amountPence,
+        category: dto.category,
         userId,
       },
       include: expenseInclude,
@@ -67,6 +73,7 @@ export class ExpensesService {
     });
     return {
       taxYear: taxYearWindow(taxYear).label,
+      categories: EXPENSE_CATEGORIES,
       rows: rows
         .filter((row) =>
           isInTaxYear(noonUtcToCivilDate(row.occurredOn), taxYear),
@@ -84,5 +91,25 @@ export class ExpensesService {
       throw new NotFoundException();
     }
     return toExpense(row);
+  }
+
+  async updateCategory(userId: number, id: number, category: string) {
+    const known = expenseCategory(category);
+    if (!known) {
+      throw new BadRequestException('Choose an expense type.');
+    }
+    const existing = await this.prisma.expense.findFirst({
+      where: { id, userId },
+      select: { id: true },
+    });
+    if (!existing) {
+      throw new NotFoundException();
+    }
+    const updated = await this.prisma.expense.update({
+      where: { id },
+      data: { category: known.id },
+      include: expenseInclude,
+    });
+    return toExpense(updated);
   }
 }

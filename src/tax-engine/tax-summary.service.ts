@@ -3,6 +3,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { countsTowardTax } from '../expenses/expense-categories.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { civilDateToNoonUtc, noonUtcToCivilDate } from '../work-days/dates.js';
 import { calculateTaxSummary } from './calculate-tax.js';
@@ -210,6 +211,7 @@ export class TaxSummaryService {
       select: {
         amountPence: true,
         occurredOn: true,
+        category: true,
         receipt: { select: { expenseId: true } },
       },
     });
@@ -217,10 +219,13 @@ export class TaxSummaryService {
     let expensePence = 0;
     let receiptsFiled = 0;
     for (const expense of expenses) {
-      expensePence += expense.amountPence;
       if (expense.receipt) {
         receiptsFiled += 1;
       }
+      if (!countsTowardTax(expense.category)) {
+        continue;
+      }
+      expensePence += expense.amountPence;
       this.addMonth(
         expenseByMonth,
         isoDate(noonUtcToCivilDate(expense.occurredOn)).slice(0, 7),
