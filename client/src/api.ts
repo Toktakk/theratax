@@ -15,6 +15,7 @@ export class ApiError extends Error {
 type ApiOptions = {
   method?: string
   body?: unknown
+  form?: FormData
   auth?: boolean
 }
 
@@ -36,8 +37,12 @@ function readMessage(data: unknown): string {
 
 export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
   const headers = new Headers()
-  if (options.body !== undefined) {
+  let payload: BodyInit | undefined
+  if (options.form) {
+    payload = options.form
+  } else if (options.body !== undefined) {
     headers.set('Content-Type', 'application/json')
+    payload = JSON.stringify(options.body)
   }
 
   const token = options.auth === false ? null : readToken()
@@ -46,7 +51,7 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
   const response = await fetch(`${API_BASE}${path}`, {
     method: options.method ?? 'GET',
     headers,
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    body: payload,
   })
 
   if (response.status === 401 && token) onUnauthorized?.()

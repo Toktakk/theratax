@@ -3,6 +3,7 @@ import { BrowserRouter, NavLink, Navigate, Outlet, Route, Routes, useNavigate } 
 import { api, setUnauthorizedHandler } from './api.ts'
 import { AddTransactionPage } from './pages/AddTransactionPage.tsx'
 import { DashboardPage } from './pages/DashboardPage.tsx'
+import { ExpensesPage } from './pages/ExpensesPage.tsx'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage.tsx'
 import { IncomePage } from './pages/IncomePage.tsx'
 import { RegisterPage } from './pages/RegisterPage.tsx'
@@ -153,6 +154,8 @@ export default function App() {
                 <AddTransactionPage />
               ) : item.to === '/income' ? (
                 <IncomePage />
+              ) : item.to === '/expenses' ? (
+                <ExpensesPage />
               ) : (
                 <ShellPage key={item.to} title={item.label} />
               )

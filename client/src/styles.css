@@ -602,6 +602,14 @@ a.accent {
   line-height: 1.15;
 }
 
+.dash .amount.earned {
+  color: var(--income);
+}
+
+.dash .amount.spent {
+  color: var(--danger);
+}
+
 .metric-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1260,6 +1268,10 @@ a.accent {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.income-page .metric .amount {
+  color: var(--income);
+}
+
 .income-page .activity td:first-child {
   white-space: nowrap;
 }
@@ -1293,6 +1305,185 @@ a.accent {
   .income-head a.primary,
   .income-empty a.primary {
     width: 100%;
+  }
+}
+
+.expense-page {
+  max-width: 68rem;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 2.25rem 1.5rem 4rem;
+  display: grid;
+  gap: 1.15rem;
+}
+
+.expense-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.expense-page h1 {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.expense-range {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.expense-page .metric-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.expense-page .amount.spent {
+  color: var(--danger);
+}
+
+.expense-form {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) minmax(0, 1.2fr) 6.5rem 5.5rem auto;
+  gap: 0.85rem 0.75rem;
+  align-items: end;
+}
+
+.expense-page .field label {
+  font-weight: 650;
+}
+
+.expense-page input[type='text'],
+.expense-page input[type='date'] {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.8rem 0.85rem;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.expense-page input[type='text']:focus,
+.expense-page input[type='date']:focus {
+  outline: 2px solid color-mix(in srgb, var(--primary) 35%, white);
+  border-color: var(--primary);
+}
+
+.expense-form .form-error {
+  grid-column: 1 / -1;
+}
+
+.expense-form button.primary {
+  min-width: 6.5rem;
+}
+
+.expense-page .activity td:first-child {
+  white-space: nowrap;
+}
+
+.expense-page .activity .num.negative {
+  color: var(--danger);
+  font-weight: 650;
+}
+
+.expense-page .activity .form-error {
+  margin-top: 0.4rem;
+  white-space: normal;
+}
+
+.status {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.status.filed {
+  background: color-mix(in srgb, var(--income) 16%, white);
+  color: #047857;
+}
+
+.status.needed {
+  background: color-mix(in srgb, var(--danger) 10%, white);
+  color: var(--danger);
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 0.45rem 0.7rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button.quiet:hover,
+label.quiet:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+label.quiet:has(input:disabled) {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.receipt-preview {
+  display: block;
+  max-width: 7rem;
+  max-height: 4.5rem;
+  margin-top: 0.45rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.expense-empty p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+@media (max-width: 980px) {
+  .expense-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .expense-form button.primary {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 800px) {
+  .expense-page h1 {
+    font-size: 1.6rem;
+  }
+
+  .expense-page .metric-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .expense-form {
+    grid-template-columns: 1fr;
   }
 }
 

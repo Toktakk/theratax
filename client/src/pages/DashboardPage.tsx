@@ -166,7 +166,7 @@ export function DashboardPage() {
       <div className="metric-grid">
         <article className="metric">
           <h2>This month&apos;s income</h2>
-          <p className="amount">{formatPounds(dashboard.incomeThisMonthPence)}</p>
+          <p className="amount earned">{formatPounds(dashboard.incomeThisMonthPence)}</p>
           {incomeChange !== null ? (
             <p className={incomeChange > 0 ? 'sub up' : incomeChange < 0 ? 'sub down' : 'sub'}>
               {incomeChange > 0 ? `+${incomeChange}%` : `${incomeChange}%`} from last month
@@ -175,11 +175,13 @@ export function DashboardPage() {
         </article>
         <article className="metric">
           <h2>This month&apos;s expenses</h2>
-          <p className="amount">{formatPounds(dashboard.expenseThisMonthPence)}</p>
+          <p className="amount spent">{formatPounds(dashboard.expenseThisMonthPence)}</p>
         </article>
         <article className="metric">
           <h2>Tax-year profit</h2>
-          <p className="amount">{formatPounds(dashboard.profitTaxYearPence)}</p>
+          <p className={dashboard.profitTaxYearPence < 0 ? 'amount spent' : 'amount earned'}>
+            {formatPounds(dashboard.profitTaxYearPence)}
+          </p>
           <p className="sub">{taxYearSoFar(dashboard.today)}</p>
         </article>
         <article className="metric">
