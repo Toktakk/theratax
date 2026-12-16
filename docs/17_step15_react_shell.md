@@ -20,9 +20,9 @@ app.enableCors({ origin: 'http://localhost:5173' });
 
 The token lives in the browser. Remember me stores it in `localStorage`. Leaving it unticked stores it in `sessionStorage`. The function that reads the token must look in both places. `sessionStorage` comes first, because it is this tab's session.
 
-Colours from the sketch: blue `#1769E0`, gold `#A87512`. The sidebar background is blue. Text on the sidebar is white. The content background is white. Cards are white with rounded corners. The primary button background is blue. The accent link is gold. The tagline is `CALM BOOKS. CLEAR MIND.`
+Colours from [Periwinkle & Apricot](../design/periwinkle-apricot/palette.css): Friendly Periwinkle `#5B6AD0`, Cloud Lavender `#EEF0FB`, Soft Apricot `#FB923C`, Snow Mist `#F8FAFC`, Midnight Ink `#1E293B`. The sidebar background is Cloud Lavender. Text on the sidebar is Midnight Ink. The selected item and the primary button are Friendly Periwinkle with white text. The content background is Snow Mist. Cards are white with rounded corners. Links are Friendly Periwinkle. The logo is a Friendly Periwinkle rounded square, a white upper piece, and a Soft Apricot lower piece. The tagline is `CALM BOOKS. CLEAR MIND.`
 
-The sign-in page is two columns on a wide screen. The left column has a blue background, the name TheraTax, the tagline, and the sentence `More time for your clients. Less time on your books.` The right column is the form. A screen narrower than 800 pixels stacks into one column, with the form on top.
+The sign-in page is two columns on a wide screen. The left column has a periwinkle background, the name TheraTax, the tagline, and the sentence `More time for your clients. Less time on your books.` The right column is the form. A screen narrower than 800 pixels stacks into one column, with the form on top.
 
 After sign-in, the sidebar has Work setting, Dashboard, Add transaction, Income, Expenses, Invoices, Tax summary, Workplaces & clients, and Business settings. The user's name sits at the bottom of the sidebar.
 

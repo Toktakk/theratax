@@ -52,8 +52,11 @@ function AppShell({ onSessionEnd }: { onSessionEnd: () => void }) {
     <div className="shell">
       <aside className="sidebar">
         <div className="brand">
-          <strong>TheraTax</strong>
-          <span>CALM BOOKS. CLEAR MIND.</span>
+          <img src="/logo-mark.svg?v=13" alt="" width="36" height="36" />
+          <div>
+            <strong>TheraTax</strong>
+            <span>CALM BOOKS. CLEAR MIND.</span>
+          </div>
         </div>
         <nav aria-label="Main">
           {menu.map((item) => (

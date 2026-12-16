@@ -4,9 +4,15 @@ export function AuthFrame({ children }: { children: ReactNode }) {
   return (
     <div className="auth">
       <section className="auth-brand">
-        <h1>TheraTax</h1>
-        <p className="tagline">CALM BOOKS. CLEAR MIND.</p>
-        <p className="brand-line">More time for your clients. Less time on your books.</p>
+        <div className="logo-lockup">
+          <img src="/logo-mark.svg?v=13" alt="" width="52" height="52" />
+          <h1>TheraTax</h1>
+        </div>
+        <h2>More time for your clients.</h2>
+        <p className="brand-copy">
+          Income, expenses, invoices, and a tax estimate for a self-employed
+          massage therapist.
+        </p>
       </section>
       <section className="auth-form">{children}</section>
     </div>

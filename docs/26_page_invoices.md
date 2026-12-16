@@ -25,7 +25,7 @@ Cards come from the list that was loaded, not from figures in the sketch.
 
 Table: number, recipient, issued date, due date, status, amount. A `sent` row has a mark-paid button. Every row has a download-PDF button that opens `GET /invoices/:id/pdf` as a file, not through a MinIO link.
 
-Status `overdue` uses the word Overdue in gold `#A87512`. Status `paid` uses the word Paid. Status `sent` uses the word Sent.
+Status `overdue` uses the word Overdue in Danger `#9D2C2C`. Status `paid` uses the word Paid in Fresh Mint `#10B981`. Status `sent` uses the word Sent in Friendly Periwinkle `#5B6AD0`. These come from [Periwinkle & Apricot](../design/periwinkle-apricot/palette.css).
 
 ## Checks
 

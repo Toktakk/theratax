@@ -1,0 +1,17 @@
+/* Periwinkle & Apricot — copy these into slides or a new stylesheet. */
+
+:root {
+  --primary: #5b6ad0; /* Friendly Periwinkle */
+  --secondary: #eef0fb; /* Cloud Lavender */
+  --accent: #fb923c; /* Soft Apricot */
+  --background: #f8fafc; /* Snow Mist */
+  --text: #1e293b; /* Midnight Ink */
+
+  --muted: #475569;
+  --line: #e2e8f0;
+  --card: #ffffff;
+  --income: #10b981; /* Fresh Mint — income and paid, not the brand accent */
+  --danger: #9d2c2c;
+  --on-primary: #ffffff;
+  --on-accent: #1e293b;
+}

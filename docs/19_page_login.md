@@ -2,26 +2,24 @@
 
 Index: [Screen plan](18_plan_pages.md). Route `/`. File `client/src/pages/SignInPage.tsx`. The API is `POST /auth/login` from [step 6](08_step06_register_and_login.md).
 
-The two-column shell comes from [step 15](17_step15_react_shell.md). This page makes the form match the sketch.
+The two-column shell comes from [step 15](17_step15_react_shell.md). This page is the sign-in form on that shell.
 
 ## On the screen
 
-The left column has background `#1769E0`, a gold logo slot `#C08C1E`, the name TheraTax, the tagline `CALM BOOKS. CLEAR MIND.`, the gold line `BOOKKEEPING, MADE HUMAN`, the heading `More time for your clients. Less time on your books.`, and a short sentence that these books keep income, expenses, invoices, and a tax estimate for a self-employed massage therapist.
+Colours come from [Periwinkle & Apricot](../design/periwinkle-apricot/palette.css). The left column has background Friendly Periwinkle `#5B6AD0`. The logo is the Balance Flow mark: a Friendly Periwinkle rounded square, a white upper piece, and a Soft Apricot lower piece. The name TheraTax is white beside it. The heading is `More time for your clients.` The line under it is `Income, expenses, invoices, and a tax estimate for a self-employed massage therapist.`
 
-The right column:
+The right column has background Snow Mist `#F8FAFC` and a white card:
 
-- the gold line `WELCOME BACK`
-- the heading `Log in to TheraTax`
-- the sentence `Your books are waiting, right where you left them.`
+- the heading `Log in`
 - email, password
-- a Remember me checkbox
-- a gold link `Forgot password?` to `/forgot-password`
-- a `Log in` button with background `#1769E0`
-- a link `Create an account` to `/register`
+- a Remember me checkbox, with the note `Stays signed in on this browser`
+- a Friendly Periwinkle link `Forgot password?` to `/forgot-password`
+- a `Log in` button with background `#5B6AD0`. While the request is in flight the label is `Signing in…` and the button cannot be pressed again
+- the line `New here?` and a link `Create an account` to `/register`
 
 ## Checks
 
-Email must be an email. Password must not be empty. Do not send the request when they are empty. Show the reason under the field. Remember me is sent as a boolean that matches the checkbox.
+Email must be a valid email. If it is empty or not an email, show `Enter a valid email.` under the field. If the password is empty, show `Enter your password.` under the field. Do not send the request when either line is showing. Remember me is sent as a boolean that matches the checkbox.
 
 A wrong password shows `Email or password is wrong`. Do not delete an old token because of this message, because this request does not send a token. A `401` from `GET /users/me` is a different case. That case goes back to `/`.
 

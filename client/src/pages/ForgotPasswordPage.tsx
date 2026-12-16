@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ApiError, api } from '../api.ts'
+import { FormError } from '../FormError.tsx'
 import { AuthFrame } from './AuthFrame.tsx'
 
 type ForgotResponse = {
@@ -97,11 +98,7 @@ export function ForgotPasswordPage() {
             New password
             <input name="password" type="password" autoComplete="new-password" required />
           </label>
-          {error ? (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          ) : null}
+          <FormError message={error} />
           <button className="primary" type="submit" disabled={pending}>
             Set new password
           </button>

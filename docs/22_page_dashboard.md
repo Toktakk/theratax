@@ -15,7 +15,7 @@ Four cards:
 - Tax-year profit, from `profitTaxYearPence`. The line under the card is `6 Apr` through today's date.
 - Estimated tax, from `estimatedTaxOwedPence`. The line under the card is `Set aside by 31 Jan 2028`.
 
-The cash chart is bars from the six months of `cashflow`. Do not install a chart library. Bar height is taken from the largest pence value in that set. If every month is 0, the bars are equally short and you do not divide by zero. Include a colour key for income and expenses.
+The cash chart is bars from the six months of `cashflow`. Do not install a chart library. Bar height is taken from the largest pence value in that set. If every month is 0, the bars are equally short and you do not divide by zero. Include a colour key for income and expenses. Income is Fresh Mint `#10B981`. Expenses are Danger `#9D2C2C`. Both come from [Periwinkle & Apricot](../design/periwinkle-apricot/palette.css).
 
 Tax readiness:
 
