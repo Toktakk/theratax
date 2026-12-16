@@ -1918,3 +1918,217 @@ label.quiet:has(input:disabled) {
     justify-self: start;
   }
 }
+
+.directory-page {
+  max-width: 52rem;
+  min-width: 0;
+  margin: 0 auto;
+  padding: 2.25rem 1.5rem 4rem;
+  display: grid;
+  gap: 1.15rem;
+}
+
+.directory-head {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.directory-page h1 {
+  margin: 0;
+  font-size: 2rem;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.directory-page .lead,
+.directory-block .helper,
+.directory-empty {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.directory-block {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.directory-intro {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.directory-block h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.directory-page .field {
+  min-width: 0;
+}
+
+.directory-page .field label,
+.directory-page .field-label {
+  font-weight: 650;
+  font-size: 0.92rem;
+}
+
+.directory-page input[type='text'] {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.8rem 0.85rem;
+  background: var(--mist);
+  color: var(--ink);
+}
+
+.directory-page input[type='text']:focus {
+  outline: 2px solid color-mix(in srgb, var(--primary) 35%, white);
+  border-color: var(--primary);
+}
+
+.directory-page input:disabled {
+  opacity: 0.7;
+}
+
+.directory-add,
+.directory-row,
+.guarantee-form {
+  display: grid;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.directory-add,
+.guarantee-form {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.directory-add.money {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.directory-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin: 0;
+  padding: 0.7rem;
+  background: var(--mist);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.directory-row.money {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+
+.directory-row input[type='text'] {
+  background: var(--card);
+  padding: 0.55rem 0.7rem;
+}
+
+.directory-add > .form-error,
+.directory-row > .form-error,
+.guarantee-form > .form-error {
+  grid-column: 1 / -1;
+}
+
+.directory-add button.primary,
+.guarantee-form button.primary {
+  min-width: 6.5rem;
+}
+
+.guarantee-form {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
+.directory-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.amount-inputs {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.amount-inputs .pound,
+.amount-inputs .dot {
+  color: var(--muted);
+  font-weight: 650;
+}
+
+.amount-inputs input {
+  width: 6.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount-inputs input.pence {
+  width: 4.25rem;
+}
+
+.amount-suffix {
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.directory-page .row-actions {
+  align-self: end;
+}
+
+.directory-page button.quiet.danger {
+  color: var(--danger);
+}
+
+.directory-page button.quiet.danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.directory-page button.quiet:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+@media (max-width: 800px) {
+  .directory-page h1 {
+    font-size: 1.6rem;
+  }
+
+  .directory-add,
+  .directory-add.money,
+  .directory-row,
+  .directory-row.money,
+  .guarantee-form {
+    grid-template-columns: 1fr;
+  }
+
+  .directory-add button.primary,
+  .guarantee-form button.primary {
+    width: 100%;
+  }
+
+  .directory-row .row-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .amount-inputs {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .amount-inputs input,
+  .amount-inputs input.pence {
+    width: auto;
+    min-width: 3.25rem;
+    flex: 1 1 3.25rem;
+  }
+}
