@@ -26,6 +26,7 @@ type InvoiceLine = {
 type InvoicePreview = {
   recipientType: RecipientKind
   recipientName: string
+  recipientAddressLines: string[]
   periodStart: string
   periodEnd: string
   lines: InvoiceLine[]
@@ -389,6 +390,11 @@ export function InvoicesPage() {
           <h2>Preview</h2>
           <p className="invoice-preview-who">
             <span className="activity-title">{preview.recipientName}</span>
+            {preview.recipientAddressLines.length > 0 ? (
+              <span className="invoice-preview-address">
+                {preview.recipientAddressLines.join(', ')}
+              </span>
+            ) : null}
             <span>{periodLabel(preview.periodStart, preview.periodEnd)}</span>
           </p>
           <ul className="invoice-lines">

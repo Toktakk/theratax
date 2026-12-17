@@ -23,6 +23,7 @@ import {
   TreatmentTypeDto,
   UpdateTreatmentTypeDto,
 } from './dto/treatment-type.dto.ts';
+import { WorkplaceDto } from './dto/workplace.dto.ts';
 
 @Controller()
 @UseGuards(SessionGuard)
@@ -36,7 +37,7 @@ export class DirectoryController {
 
   @Post('workplaces')
   @HttpCode(201)
-  createWorkplace(@CurrentUser() userId: number, @Body() dto: NameDto) {
+  createWorkplace(@CurrentUser() userId: number, @Body() dto: WorkplaceDto) {
     return this.directory.createWorkplace(userId, dto);
   }
 
@@ -50,7 +51,7 @@ export class DirectoryController {
   updateWorkplace(
     @CurrentUser() userId: number,
     @Param('id', ParseIntPipe) id: number,
-    @Body() dto: NameDto,
+    @Body() dto: WorkplaceDto,
   ) {
     return this.directory.updateWorkplace(userId, id, dto);
   }

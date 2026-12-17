@@ -1,5 +1,5 @@
 import { inflateSync } from 'node:zlib';
-import { invoiceHeader, renderInvoicePdf } from './render-pdf.js';
+import { addressLines, invoiceHeader, renderInvoicePdf } from './render-pdf.js';
 
 function pdfText(bytes: Uint8Array): string {
   const raw = Buffer.from(bytes);
@@ -31,6 +31,7 @@ describe('renderInvoicePdf', () => {
     const bytes = await renderInvoicePdf({
       number: 'TX-261215-7K3M9Q',
       recipientName: 'Solace Spa',
+      recipientAddressLines: ['12 Quiet Street', 'Bath BA1 1AA'],
       amountPence: 10000,
       businessName: 'Emma Cole',
       addressLines: ['12 Quiet Street', 'Bath BA1 1AA'],
@@ -55,6 +56,8 @@ describe('renderInvoicePdf', () => {
     const text = pdfText(bytes);
     expect(text).toContain('TX-261215-7K3M9Q');
     expect(text).toContain('Solace Spa');
+    expect(text).toContain('12 Quiet Street');
+    expect(text).toContain('Bath BA1 1AA');
     expect(text).toContain('100.00');
     expect(text).toContain('Emma Cole');
     expect(text).toContain('INVOICE');
@@ -65,6 +68,19 @@ describe('renderInvoicePdf', () => {
     expect(text).toContain('not a VAT invoice');
     expect(text).toContain('pounds sterling (GBP)');
     expect(text).toContain('United Kingdom');
+  });
+});
+
+describe('addressLines', () => {
+  it('joins city and postcode and skips a blank line', () => {
+    expect(
+      addressLines({
+        addressLine1: ' 12 Quiet Street ',
+        addressLine2: '  ',
+        city: 'Bath',
+        postcode: 'BA1 1AA',
+      }),
+    ).toEqual(['12 Quiet Street', 'Bath BA1 1AA']);
   });
 });
 

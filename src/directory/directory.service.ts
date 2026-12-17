@@ -16,6 +16,7 @@ import {
   TreatmentTypeDto,
   UpdateTreatmentTypeDto,
 } from './dto/treatment-type.dto.ts';
+import { WorkplaceDto } from './dto/workplace.dto.ts';
 
 type NamedRow = { id: number; name: string };
 
@@ -37,6 +38,44 @@ function trimmedName(name: string): string {
 function sameName(left: string, right: string): boolean {
   return left.trim().toLowerCase() === right.trim().toLowerCase();
 }
+
+function optionalLine(value: string | undefined): string | null | undefined {
+  if (value === undefined) return undefined;
+  const text = value.trim();
+  return text.length === 0 ? null : text;
+}
+
+function workplaceAddress(dto: WorkplaceDto): {
+  addressLine1?: string | null;
+  addressLine2?: string | null;
+  city?: string | null;
+  postcode?: string | null;
+} {
+  const data: {
+    addressLine1?: string | null;
+    addressLine2?: string | null;
+    city?: string | null;
+    postcode?: string | null;
+  } = {};
+  const addressLine1 = optionalLine(dto.addressLine1);
+  const addressLine2 = optionalLine(dto.addressLine2);
+  const city = optionalLine(dto.city);
+  const postcode = optionalLine(dto.postcode);
+  if (addressLine1 !== undefined) data.addressLine1 = addressLine1;
+  if (addressLine2 !== undefined) data.addressLine2 = addressLine2;
+  if (city !== undefined) data.city = city;
+  if (postcode !== undefined) data.postcode = postcode;
+  return data;
+}
+
+const workplaceSelect = {
+  id: true,
+  name: true,
+  addressLine1: true,
+  addressLine2: true,
+  city: true,
+  postcode: true,
+} as const;
 
 function isUniqueViolation(error: unknown): boolean {
   return (
@@ -63,12 +102,12 @@ export class DirectoryService {
     return { workplaces, clients, treatmentTypes, additionalFees, payRules };
   }
 
-  async createWorkplace(userId: number, dto: NameDto) {
+  async createWorkplace(userId: number, dto: WorkplaceDto) {
     const name = await this.reserveName('workplace', userId, dto.name);
     try {
       return await this.prisma.workplace.create({
-        data: { name, userId },
-        select: { id: true, name: true },
+        data: { name, userId, ...workplaceAddress(dto) },
+        select: workplaceSelect,
       });
     } catch (error) {
       if (isUniqueViolation(error)) {
@@ -81,19 +120,19 @@ export class DirectoryService {
   listWorkplaces(userId: number) {
     return this.prisma.workplace.findMany({
       where: { userId },
-      select: { id: true, name: true },
+      select: workplaceSelect,
       orderBy: { id: 'asc' },
     });
   }
 
-  async updateWorkplace(userId: number, id: number, dto: NameDto) {
+  async updateWorkplace(userId: number, id: number, dto: WorkplaceDto) {
     await this.owned(userId, id, 'workplace');
     const name = await this.reserveName('workplace', userId, dto.name, id);
     try {
       return await this.prisma.workplace.update({
         where: { id },
-        data: { name },
-        select: { id: true, name: true },
+        data: { name, ...workplaceAddress(dto) },
+        select: workplaceSelect,
       });
     } catch (error) {
       if (isUniqueViolation(error)) {

@@ -8,6 +8,20 @@ type Named = {
   name: string
 }
 
+type Workplace = Named & {
+  addressLine1: string | null
+  addressLine2: string | null
+  city: string | null
+  postcode: string | null
+}
+
+type AddressDraft = {
+  addressLine1: string
+  addressLine2: string
+  city: string
+  postcode: string
+}
+
 type TreatmentType = Named & {
   hourlyRatePence: number
 }
@@ -22,7 +36,7 @@ type PayRules = {
 }
 
 type Directory = {
-  workplaces: Named[]
+  workplaces: Workplace[]
   clients: Named[]
   treatmentTypes: TreatmentType[]
   additionalFees: AdditionalFee[]
@@ -163,6 +177,269 @@ function AmountFields({
         </span>
       ) : null}
     </div>
+  )
+}
+
+function blankAddress(): AddressDraft {
+  return { addressLine1: '', addressLine2: '', city: '', postcode: '' }
+}
+
+function addressFrom(row: Workplace): AddressDraft {
+  return {
+    addressLine1: row.addressLine1 ?? '',
+    addressLine2: row.addressLine2 ?? '',
+    city: row.city ?? '',
+    postcode: row.postcode ?? '',
+  }
+}
+
+function WorkplaceAddressFields({
+  idPrefix,
+  address,
+  disabled,
+  onChange,
+}: {
+  idPrefix: string
+  address: AddressDraft
+  disabled: boolean
+  onChange: (next: AddressDraft) => void
+}) {
+  function setField(key: keyof AddressDraft, value: string) {
+    onChange({ ...address, [key]: value })
+  }
+
+  return (
+    <>
+      <div className="field field-span">
+        <label htmlFor={`${idPrefix}-address-1`}>Address line 1</label>
+        <input
+          id={`${idPrefix}-address-1`}
+          name="address-line-1"
+          type="text"
+          autoComplete="off"
+          disabled={disabled}
+          value={address.addressLine1}
+          onChange={(event) => setField('addressLine1', event.target.value)}
+        />
+      </div>
+      <div className="field field-span">
+        <label htmlFor={`${idPrefix}-address-2`}>Address line 2</label>
+        <input
+          id={`${idPrefix}-address-2`}
+          name="address-line-2"
+          type="text"
+          autoComplete="off"
+          disabled={disabled}
+          value={address.addressLine2}
+          onChange={(event) => setField('addressLine2', event.target.value)}
+        />
+      </div>
+      <div className="field">
+        <label htmlFor={`${idPrefix}-city`}>City</label>
+        <input
+          id={`${idPrefix}-city`}
+          name="city"
+          type="text"
+          autoComplete="off"
+          disabled={disabled}
+          value={address.city}
+          onChange={(event) => setField('city', event.target.value)}
+        />
+      </div>
+      <div className="field">
+        <label htmlFor={`${idPrefix}-postcode`}>Postcode</label>
+        <input
+          id={`${idPrefix}-postcode`}
+          name="postcode"
+          type="text"
+          autoComplete="off"
+          disabled={disabled}
+          value={address.postcode}
+          onChange={(event) => setField('postcode', event.target.value)}
+        />
+      </div>
+    </>
+  )
+}
+
+function AddWorkplaceForm({ onAdded }: { onAdded: () => Promise<void> }) {
+  const nameRef = useRef<HTMLInputElement>(null)
+  const [name, setName] = useState('')
+  const [address, setAddress] = useState(blankAddress())
+  const [error, setError] = useState('')
+  const [pending, setPending] = useState(false)
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (pending) return
+    const text = name.trim()
+    if (text === '') {
+      setError('Enter a name.')
+      return
+    }
+    setPending(true)
+    setError('')
+    try {
+      await api('/workplaces', {
+        method: 'POST',
+        body: {
+          name: text,
+          addressLine1: address.addressLine1.trim(),
+          addressLine2: address.addressLine2.trim(),
+          city: address.city.trim(),
+          postcode: address.postcode.trim(),
+        },
+      })
+      setName('')
+      setAddress(blankAddress())
+      await onAdded()
+      nameRef.current?.focus()
+    } catch (err) {
+      if (!unauthorized(err)) setError(failure(err, 'Could not save this workplace'))
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return (
+    <form className="directory-add workplace" noValidate onSubmit={(event) => void onSubmit(event)}>
+      <div className="field field-span">
+        <label htmlFor="workplace-new-name">Name</label>
+        <input
+          ref={nameRef}
+          id="workplace-new-name"
+          name="name"
+          type="text"
+          autoComplete="off"
+          disabled={pending}
+          value={name}
+          onChange={(event) => {
+            setName(event.target.value)
+            setError('')
+          }}
+        />
+      </div>
+      <WorkplaceAddressFields
+        idPrefix="workplace-new"
+        address={address}
+        disabled={pending}
+        onChange={(next) => {
+          setAddress(next)
+          setError('')
+        }}
+      />
+      <button className="primary" type="submit" disabled={pending} aria-busy={pending || undefined}>
+        Add
+      </button>
+      <FormError message={error} />
+    </form>
+  )
+}
+
+function WorkplaceRow({ row, onChanged }: { row: Workplace; onChanged: () => Promise<void> }) {
+  const [name, setName] = useState(row.name)
+  const [address, setAddress] = useState(() => addressFrom(row))
+  const [error, setError] = useState('')
+  const [pending, setPending] = useState<'save' | 'delete' | null>(null)
+  const busy = pending !== null
+  const nameId = `workplace-name-${row.id}`
+  const labelName = name.trim() || row.name
+
+  async function onSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    const text = name.trim()
+    if (text === '') {
+      setError('Enter a name.')
+      return
+    }
+    const nextAddress = {
+      addressLine1: address.addressLine1.trim(),
+      addressLine2: address.addressLine2.trim(),
+      city: address.city.trim(),
+      postcode: address.postcode.trim(),
+    }
+    setPending('save')
+    setError('')
+    try {
+      await api(`/workplaces/${row.id}`, {
+        method: 'PATCH',
+        body: { name: text, ...nextAddress },
+      })
+      setName(text)
+      setAddress(nextAddress)
+      await onChanged()
+    } catch (err) {
+      if (!unauthorized(err)) setError(failure(err, 'Could not save this workplace'))
+    } finally {
+      setPending(null)
+    }
+  }
+
+  async function onDelete() {
+    if (busy) return
+    setPending('delete')
+    setError('')
+    try {
+      await api(`/workplaces/${row.id}`, { method: 'DELETE' })
+      await onChanged()
+    } catch (err) {
+      if (!unauthorized(err)) setError(failure(err, 'Could not delete this workplace'))
+    } finally {
+      setPending(null)
+    }
+  }
+
+  return (
+    <li>
+      <form
+        className="directory-row workplace"
+        aria-label={row.name}
+        noValidate
+        onSubmit={(event) => void onSave(event)}
+      >
+        <div className="field field-span">
+          <label htmlFor={nameId}>Name</label>
+          <input
+            id={nameId}
+            name="name"
+            type="text"
+            autoComplete="off"
+            disabled={busy}
+            value={name}
+            onChange={(event) => {
+              setName(event.target.value)
+              setError('')
+            }}
+          />
+        </div>
+        <WorkplaceAddressFields
+          idPrefix={`workplace-${row.id}`}
+          address={address}
+          disabled={busy}
+          onChange={(next) => {
+            setAddress(next)
+            setError('')
+          }}
+        />
+        <div className="row-actions">
+          <button className="quiet" type="submit" disabled={busy} aria-busy={pending === 'save' || undefined}>
+            Save
+          </button>
+          <button
+            className="quiet danger"
+            type="button"
+            disabled={busy}
+            aria-busy={pending === 'delete' || undefined}
+            aria-label={`Delete ${labelName}`}
+            onClick={() => void onDelete()}
+          >
+            Delete
+          </button>
+        </div>
+        <FormError message={error} />
+      </form>
+    </li>
   )
 }
 
@@ -637,16 +914,14 @@ export function DirectoryPage() {
           <Section
             id="workplaces-heading"
             title="Workplaces"
-            helper="You can pick one workplace per work day."
+            helper="You can pick one workplace per work day. An address is optional, and it is printed under the name on an invoice."
           >
-            <AddNameForm path="/workplaces" onAdded={refresh} />
+            <AddWorkplaceForm onAdded={refresh} />
             <RowList empty={directory.workplaces.length === 0}>
               {directory.workplaces.map((row) => (
-                <EditableRow
-                  key={`${row.id}-${row.name}`}
-                  id={row.id}
-                  savedName={row.name}
-                  path="/workplaces"
+                <WorkplaceRow
+                  key={`${row.id}-${row.name}-${row.addressLine1 ?? ''}-${row.addressLine2 ?? ''}-${row.city ?? ''}-${row.postcode ?? ''}`}
+                  row={row}
                   onChanged={refresh}
                 />
               ))}

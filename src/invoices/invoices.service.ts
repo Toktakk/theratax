@@ -19,7 +19,7 @@ import { buildLines, treatmentDescription } from './build-lines.js';
 import type { CreateInvoiceDto } from './dto/create-invoice.dto.js';
 import { invoiceCode } from './invoice-code.js';
 import { addCivilDays, resolvePeriod } from './period.js';
-import { invoiceHeader, renderInvoicePdf } from './render-pdf.js';
+import { addressLines, invoiceHeader, renderInvoicePdf } from './render-pdf.js';
 
 const invoiceInclude = {
   lines: { orderBy: { position: 'asc' as const } },
@@ -27,10 +27,18 @@ const invoiceInclude = {
 
 type InvoiceRow = Prisma.InvoiceGetPayload<{ include: typeof invoiceInclude }>;
 
+type RecipientAddress = {
+  addressLine1: string | null;
+  addressLine2: string | null;
+  city: string | null;
+  postcode: string | null;
+};
+
 type Draft = {
   recipientType: 'workplace' | 'client';
   recipientId: number;
   recipientName: string;
+  recipientAddress: RecipientAddress;
   periodStart: string;
   periodEnd: string;
   lines: Array<{
@@ -105,6 +113,12 @@ function toInvoice(row: InvoiceRow, today = londonToday()) {
     recipientType: row.recipientType,
     recipientId: row.recipientId,
     recipientName: row.recipientName,
+    recipientAddressLines: addressLines({
+      addressLine1: row.recipientAddressLine1,
+      addressLine2: row.recipientAddressLine2,
+      city: row.recipientCity,
+      postcode: row.recipientPostcode,
+    }),
     periodStart: noonUtcToCivilDate(row.periodStart),
     periodEnd: noonUtcToCivilDate(row.periodEnd),
     issuedOn: noonUtcToCivilDate(row.issuedOn),
@@ -124,6 +138,7 @@ function toPreview(draft: Draft) {
   return {
     recipientType: draft.recipientType,
     recipientName: draft.recipientName,
+    recipientAddressLines: addressLines(draft.recipientAddress),
     periodStart: draft.periodStart,
     periodEnd: draft.periodEnd,
     lines: draft.lines,
@@ -172,47 +187,51 @@ export class InvoicesService {
     dueOn: string,
   ) {
     return this.prisma.$transaction(async (tx) => {
-        const existing = await tx.invoice.findFirst({
-          where: {
-            userId,
-            recipientType: draft.recipientType,
-            recipientId: draft.recipientId,
-            periodStart: civilDateToNoonUtc(draft.periodStart),
-            periodEnd: civilDateToNoonUtc(draft.periodEnd),
-          },
-          select: { id: true },
-        });
-        if (existing) {
-          throw new ConflictException(
-            'An invoice already exists for that recipient and period',
-          );
-        }
-        const created = await tx.invoice.create({
-          data: {
-            number: invoiceCode(),
-            recipientType: draft.recipientType,
-            recipientId: draft.recipientId,
-            recipientName: draft.recipientName,
-            periodStart: civilDateToNoonUtc(draft.periodStart),
-            periodEnd: civilDateToNoonUtc(draft.periodEnd),
-            issuedOn: civilDateToNoonUtc(issuedOn),
-            dueOn: civilDateToNoonUtc(dueOn),
-            status: 'sent',
-            amountPence: draft.amountPence,
-            userId,
-            lines: {
-              create: draft.lines.map((line, index) => ({
-                position: index + 1,
-                description: line.description,
-                occurredOn: civilDateToNoonUtc(line.occurredOn),
-                amountPence: line.amountPence,
-              })),
-            },
-          },
-          include: invoiceInclude,
-        });
-        return toInvoice(created);
+      const existing = await tx.invoice.findFirst({
+        where: {
+          userId,
+          recipientType: draft.recipientType,
+          recipientId: draft.recipientId,
+          periodStart: civilDateToNoonUtc(draft.periodStart),
+          periodEnd: civilDateToNoonUtc(draft.periodEnd),
+        },
+        select: { id: true },
       });
+      if (existing) {
+        throw new ConflictException(
+          'An invoice already exists for that recipient and period',
+        );
+      }
+      const created = await tx.invoice.create({
+        data: {
+          number: invoiceCode(),
+          recipientType: draft.recipientType,
+          recipientId: draft.recipientId,
+          recipientName: draft.recipientName,
+          recipientAddressLine1: draft.recipientAddress.addressLine1,
+          recipientAddressLine2: draft.recipientAddress.addressLine2,
+          recipientCity: draft.recipientAddress.city,
+          recipientPostcode: draft.recipientAddress.postcode,
+          periodStart: civilDateToNoonUtc(draft.periodStart),
+          periodEnd: civilDateToNoonUtc(draft.periodEnd),
+          issuedOn: civilDateToNoonUtc(issuedOn),
+          dueOn: civilDateToNoonUtc(dueOn),
+          status: 'sent',
+          amountPence: draft.amountPence,
+          userId,
+          lines: {
+            create: draft.lines.map((line, index) => ({
+              position: index + 1,
+              description: line.description,
+              occurredOn: civilDateToNoonUtc(line.occurredOn),
+              amountPence: line.amountPence,
+            })),
+          },
+        },
+        include: invoiceInclude,
+      });
+      return toInvoice(created);
+    });
   }
 
   async list(userId: number) {
@@ -277,6 +296,7 @@ export class InvoicesService {
     return renderInvoicePdf({
       number: invoice.number,
       recipientName: invoice.recipientName,
+      recipientAddressLines: invoice.recipientAddressLines,
       amountPence: invoice.amountPence,
       businessName: header.businessName,
       addressLines: header.addressLines,
@@ -294,7 +314,7 @@ export class InvoicesService {
       throw new BadRequestException('Date is outside a supported tax year');
     }
     const period = resolvePeriod(dto.periodKind, dto.periodStart);
-    const recipientName = await this.recipientName(
+    const recipient = await this.recipient(
       userId,
       dto.recipientType,
       dto.recipientId,
@@ -356,7 +376,8 @@ export class InvoicesService {
     return {
       recipientType: dto.recipientType,
       recipientId: dto.recipientId,
-      recipientName,
+      recipientName: recipient.name,
+      recipientAddress: recipient.address,
       periodStart: period.periodStart,
       periodEnd: period.periodEnd,
       lines,
@@ -364,20 +385,34 @@ export class InvoicesService {
     };
   }
 
-  private async recipientName(
+  private async recipient(
     userId: number,
     recipientType: 'workplace' | 'client',
     recipientId: number,
-  ): Promise<string> {
+  ): Promise<{ name: string; address: RecipientAddress }> {
     if (recipientType === 'workplace') {
       const workplace = await this.prisma.workplace.findFirst({
         where: { id: recipientId, userId },
-        select: { name: true },
+        select: {
+          name: true,
+          addressLine1: true,
+          addressLine2: true,
+          city: true,
+          postcode: true,
+        },
       });
       if (!workplace) {
         throw new NotFoundException();
       }
-      return workplace.name;
+      return {
+        name: workplace.name,
+        address: {
+          addressLine1: workplace.addressLine1,
+          addressLine2: workplace.addressLine2,
+          city: workplace.city,
+          postcode: workplace.postcode,
+        },
+      };
     }
     const client = await this.prisma.client.findFirst({
       where: { id: recipientId, userId },
@@ -386,7 +421,15 @@ export class InvoicesService {
     if (!client) {
       throw new NotFoundException();
     }
-    return client.name;
+    return {
+      name: client.name,
+      address: {
+        addressLine1: null,
+        addressLine2: null,
+        city: null,
+        postcode: null,
+      },
+    };
   }
 
   private loadDays(

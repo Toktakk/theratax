@@ -86,11 +86,15 @@ model PasswordReset {
 }
 
 model Workplace {
-  id       Int       @id @default(autoincrement())
-  name     String
-  userId   Int
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  workDays WorkDay[]
+  id           Int       @id @default(autoincrement())
+  name         String
+  addressLine1 String?
+  addressLine2 String?
+  city         String?
+  postcode     String?
+  userId       Int
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workDays     WorkDay[]
 
   @@unique([userId, name])
 }
@@ -199,21 +203,25 @@ model Receipt {
 }
 
 model Invoice {
-  id            Int                  @id @default(autoincrement())
-  number        String
-  recipientType InvoiceRecipientType
-  recipientId   Int
-  recipientName String
-  periodStart   DateTime             @db.Date
-  periodEnd     DateTime             @db.Date
-  issuedOn      DateTime             @db.Date
-  dueOn         DateTime             @db.Date
-  paidOn        DateTime?            @db.Date
-  status        InvoiceStatus        @default(sent)
-  amountPence   Int
-  userId        Int
-  user          User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
-  lines         InvoiceLine[]
+  id                    Int                  @id @default(autoincrement())
+  number                String
+  recipientType         InvoiceRecipientType
+  recipientId           Int
+  recipientName         String
+  recipientAddressLine1 String?
+  recipientAddressLine2 String?
+  recipientCity         String?
+  recipientPostcode     String?
+  periodStart           DateTime             @db.Date
+  periodEnd             DateTime             @db.Date
+  issuedOn              DateTime             @db.Date
+  dueOn                 DateTime             @db.Date
+  paidOn                DateTime?            @db.Date
+  status                InvoiceStatus        @default(sent)
+  amountPence           Int
+  userId                Int
+  user                  User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lines                 InvoiceLine[]
 
   @@unique([userId, number])
   @@unique([userId, recipientType, recipientId, periodStart, periodEnd])

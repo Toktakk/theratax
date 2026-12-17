@@ -4,6 +4,7 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 export interface PdfInvoice {
   number: string;
   recipientName: string;
+  recipientAddressLines: string[];
   amountPence: number;
   businessName: string;
   addressLines: string[];
@@ -58,6 +59,32 @@ export function pounds(amountPence: number): string {
   return `${negative ? '-' : ''}£${whole}.${fraction}`;
 }
 
+export function addressLines(parts: {
+  addressLine1: string | null;
+  addressLine2: string | null;
+  city: string | null;
+  postcode: string | null;
+}): string[] {
+  const lines: string[] = [];
+  const line1 = parts.addressLine1?.trim();
+  const line2 = parts.addressLine2?.trim();
+  const city = parts.city?.trim();
+  const postcode = parts.postcode?.trim();
+  if (line1) {
+    lines.push(line1);
+  }
+  if (line2) {
+    lines.push(line2);
+  }
+  const locality = [city, postcode]
+    .filter((part): part is string => Boolean(part))
+    .join(' ');
+  if (locality.length > 0) {
+    lines.push(locality);
+  }
+  return lines;
+}
+
 export function invoiceHeader(user: {
   name: string;
   businessName: string | null;
@@ -67,26 +94,9 @@ export function invoiceHeader(user: {
   postcode: string | null;
 }): { businessName: string; addressLines: string[] } {
   const businessName = user.businessName?.trim();
-  const addressLines: string[] = [];
-  const line1 = user.addressLine1?.trim();
-  const line2 = user.addressLine2?.trim();
-  const city = user.city?.trim();
-  const postcode = user.postcode?.trim();
-  if (line1) {
-    addressLines.push(line1);
-  }
-  if (line2) {
-    addressLines.push(line2);
-  }
-  const locality = [city, postcode]
-    .filter((part): part is string => Boolean(part))
-    .join(' ');
-  if (locality.length > 0) {
-    addressLines.push(locality);
-  }
   return {
     businessName: businessName ? businessName : user.name,
-    addressLines,
+    addressLines: addressLines(user),
   };
 }
 
@@ -121,12 +131,7 @@ export async function renderInvoicePdf(
   cursor = drawTableHeader(cursor, regular);
 
   for (const row of invoice.lines) {
-    const description = wrap(
-      regular,
-      row.description,
-      10,
-      300,
-    );
+    const description = wrap(regular, row.description, 10, 300);
     const rowHeight = Math.max(26, description.length * 13 + 12);
     cursor = ensure(cursor, rowHeight + 8, () => {
       const next = drawContinuedBanner(openPage(), invoice, bold);
@@ -166,7 +171,9 @@ export async function renderInvoicePdf(
     cursor.y -= rowHeight;
   }
 
-  cursor = ensure(cursor, 230, () => drawContinuedBanner(openPage(), invoice, bold));
+  cursor = ensure(cursor, 230, () =>
+    drawContinuedBanner(openPage(), invoice, bold),
+  );
   cursor.y -= 16;
   drawTotal(cursor, invoice, regular, bold);
   cursor.y -= 72;
@@ -180,15 +187,7 @@ export async function renderInvoicePdf(
       thickness: 0.6,
       color: line,
     });
-    draw(
-      page,
-      invoice.businessName,
-      regular,
-      8,
-      MARGIN,
-      26,
-      muted,
-    );
+    draw(page, invoice.businessName, regular, 8, MARGIN, 26, muted);
     drawRight(
       page,
       `Page ${index + 1} of ${total}`,
@@ -268,7 +267,13 @@ function drawParties(
   regular: PDFFont,
   bold: PDFFont,
 ): Cursor {
-  const height = 128;
+  const nameLines = wrap(bold, invoice.recipientName, 13, 220);
+  const recipientAddress = invoice.recipientAddressLines.flatMap((part) =>
+    wrap(regular, part, 9, 220),
+  );
+  const nameBlock = Math.max(nameLines.length, 1) * 16;
+  const addressBlock = recipientAddress.length * 12;
+  const height = Math.max(128, 36 + nameBlock + addressBlock + 28);
   const bottom = cursor.y - height;
   cursor.page.drawRectangle({
     x: MARGIN,
@@ -279,8 +284,7 @@ function drawParties(
   });
 
   draw(cursor.page, 'INVOICE TO', bold, 8, MARGIN + 16, cursor.y - 22, muted);
-  const recipientLines = wrap(bold, invoice.recipientName, 13, 220);
-  recipientLines.forEach((part, index) => {
+  nameLines.forEach((part, index) => {
     draw(
       cursor.page,
       part,
@@ -289,6 +293,17 @@ function drawParties(
       MARGIN + 16,
       cursor.y - 44 - index * 16,
       ink,
+    );
+  });
+  recipientAddress.forEach((part, index) => {
+    draw(
+      cursor.page,
+      part,
+      regular,
+      9,
+      MARGIN + 16,
+      cursor.y - 44 - nameBlock - 4 - index * 12,
+      muted,
     );
   });
 
@@ -402,10 +417,7 @@ function drawNotes(
       'Payment',
       `Please pay by ${ukLong(invoice.dueOn)}. Quote invoice number ${invoice.number} with your payment.`,
     ],
-    [
-      'VAT',
-      'No VAT has been charged. This is not a VAT invoice.',
-    ],
+    ['VAT', 'No VAT has been charged. This is not a VAT invoice.'],
     ['Currency', 'All amounts are in pounds sterling (GBP).'],
   ] as const;
 
@@ -431,7 +443,11 @@ function ensure(
   return nextPage();
 }
 
-function drawRule(page: PDFPage, y: number, color: ReturnType<typeof rgb>): void {
+function drawRule(
+  page: PDFPage,
+  y: number,
+  color: ReturnType<typeof rgb>,
+): void {
   page.drawLine({
     start: { x: MARGIN, y },
     end: { x: RIGHT, y },

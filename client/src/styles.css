@@ -1608,7 +1608,12 @@ label.quiet:has(input:disabled) {
 
 .invoice-form {
   display: grid;
-  grid-template-columns: 10.5rem minmax(0, 1.4fr) 8rem 11rem auto;
+  grid-template-columns:
+    minmax(10.5rem, 1fr)
+    minmax(11rem, 1.6fr)
+    minmax(7rem, 0.8fr)
+    minmax(11rem, 1fr)
+    auto;
   gap: 0.85rem 0.75rem;
   align-items: end;
 }
@@ -1668,6 +1673,10 @@ label.quiet:has(input:disabled) {
   gap: 0.35rem 0.85rem;
   margin: 0.7rem 0 0;
   color: var(--muted);
+}
+
+.invoice-preview-address {
+  flex-basis: 100%;
 }
 
 .invoice-lines {
@@ -1744,7 +1753,7 @@ label.quiet:has(input:disabled) {
   line-height: 1.5;
 }
 
-@media (max-width: 980px) {
+@media (max-width: 1180px) {
   .invoice-form {
     grid-template-columns: 1fr 1fr;
   }
@@ -2055,6 +2064,25 @@ label.quiet:has(input:disabled) {
   grid-template-columns: minmax(0, 1fr) auto auto;
 }
 
+.directory-add.workplace,
+.directory-row.workplace {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+}
+
+.directory-add.workplace .field-span,
+.directory-row.workplace .field-span,
+.directory-add.workplace > button.primary,
+.directory-row.workplace .row-actions,
+.directory-add.workplace > .form-error,
+.directory-row.workplace > .form-error {
+  grid-column: 1 / -1;
+}
+
+.directory-add.workplace > button.primary {
+  justify-self: start;
+}
+
 .directory-row {
   grid-template-columns: minmax(0, 1fr) auto;
   margin: 0;
@@ -2149,8 +2177,10 @@ label.quiet:has(input:disabled) {
 
   .directory-add,
   .directory-add.money,
+  .directory-add.workplace,
   .directory-row,
   .directory-row.money,
+  .directory-row.workplace,
   .guarantee-form {
     grid-template-columns: 1fr;
   }
