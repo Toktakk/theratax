@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { ApiError, api } from '../api.ts'
 import { FormError } from '../FormError.tsx'
 import { browserDateToApi, displayDate, formatPounds, penceFromParts } from '../format.ts'
@@ -293,6 +293,12 @@ export function ExpensesPage() {
     }
   }
 
+  function onReceiptFile(rowId: number, event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (file) void attach(rowId, file)
+  }
+
   async function openReceipt(rowId: number) {
     const tab = window.open('', 'theratax-receipt')
     setReceiptError(null)
@@ -558,11 +564,18 @@ export function ExpensesPage() {
                             accept=".jpg,.png,.webp,.pdf"
                             className="sr-only"
                             disabled={attachingId === row.id}
-                            onChange={(event) => {
-                              const file = event.target.files?.[0]
-                              event.target.value = ''
-                              if (file) void attach(row.id, file)
-                            }}
+                            onChange={(event) => onReceiptFile(row.id, event)}
+                          />
+                        </label>
+                        <label className="quiet">
+                          {attachingId === row.id ? 'Attaching…' : 'Take photo'}
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            capture="environment"
+                            className="sr-only"
+                            disabled={attachingId === row.id}
+                            onChange={(event) => onReceiptFile(row.id, event)}
                           />
                         </label>
                         {row.hasReceipt ? (

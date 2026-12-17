@@ -6,7 +6,28 @@ const row = {
 };
 
 describe('buildLines', () => {
-  it('adds a workplace guarantee line after the treatment row', () => {
+  it('folds a workplace day into one client-count line, including the guarantee', () => {
+    const lines = buildLines([
+      {
+        occurredOn: '16-12-2026',
+        topUpPence: 2300,
+        workplaceRecipient: true,
+        rows: [
+          { description: 'Client 1, Deep tissue, 2h', amountPence: 5000 },
+          { description: 'Client 2, Default rate, 1h', amountPence: 2700 },
+        ],
+      },
+    ]);
+    expect(lines).toEqual([
+      {
+        description: '2 clients',
+        occurredOn: '16-12-2026',
+        amountPence: 10000,
+      },
+    ]);
+  });
+
+  it('uses the singular when a workplace day has one client', () => {
     const lines = buildLines([
       {
         occurredOn: '18-11-2026',
@@ -15,18 +36,33 @@ describe('buildLines', () => {
         rows: [row],
       },
     ]);
-    expect(lines).toHaveLength(2);
-    expect(lines[0]).toEqual({
-      description: row.description,
-      occurredOn: '18-11-2026',
-      amountPence: 3950,
-    });
-    expect(lines[1]).toEqual({
-      description: 'Guarantee top-up',
-      occurredOn: '18-11-2026',
-      amountPence: 6050,
-    });
-    expect(lines.reduce((sum, line) => sum + line.amountPence, 0)).toBe(10000);
+    expect(lines).toEqual([
+      {
+        description: '1 client',
+        occurredOn: '18-11-2026',
+        amountPence: 10000,
+      },
+    ]);
+  });
+
+  it('keeps a workplace day that earned the guarantee as the treatment total', () => {
+    const lines = buildLines([
+      {
+        occurredOn: '17-12-2026',
+        topUpPence: 0,
+        workplaceRecipient: true,
+        rows: [
+          { description: 'Client 1, Deep tissue, 2h', amountPence: 7500 },
+        ],
+      },
+    ]);
+    expect(lines).toEqual([
+      {
+        description: '1 client',
+        occurredOn: '17-12-2026',
+        amountPence: 7500,
+      },
+    ]);
   });
 
   it('omits the guarantee line for a client', () => {

@@ -37,10 +37,26 @@ export function treatmentDescription(row: {
   return `${row.clientName}, ${typeName}, ${duration.join(' ')}`;
 }
 
+function clientCountDetail(count: number): string {
+  return count === 1 ? '1 client' : `${count} clients`;
+}
+
 export function buildLines(days: InvoiceDayInput[]): InvoiceLineDraft[] {
   const lines: InvoiceLineDraft[] = [];
   for (const day of days) {
     if (day.rows.length === 0) {
+      continue;
+    }
+    if (day.workplaceRecipient) {
+      const earnedPence = day.rows.reduce(
+        (sum, row) => sum + row.amountPence,
+        0,
+      );
+      lines.push({
+        description: clientCountDetail(day.rows.length),
+        occurredOn: day.occurredOn,
+        amountPence: earnedPence + day.topUpPence,
+      });
       continue;
     }
     for (const row of day.rows) {
@@ -48,13 +64,6 @@ export function buildLines(days: InvoiceDayInput[]): InvoiceLineDraft[] {
         description: row.description,
         occurredOn: day.occurredOn,
         amountPence: row.amountPence,
-      });
-    }
-    if (day.workplaceRecipient && day.topUpPence > 0) {
-      lines.push({
-        description: 'Guarantee top-up',
-        occurredOn: day.occurredOn,
-        amountPence: day.topUpPence,
       });
     }
   }
