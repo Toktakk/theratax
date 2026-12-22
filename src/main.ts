@@ -12,7 +12,9 @@ async function bootstrap() {
       transform: true,
     }),
   );
-  app.enableCors({ origin: 'http://localhost:5173' });
-  await app.listen(process.env.PORT ?? 3000);
+  app.enableCors({
+    origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  });
+  await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
 }
 await bootstrap();

@@ -45,7 +45,7 @@ export class UploadService implements OnModuleInit {
     this.bucket = requiredEnv('S3_BUCKET');
     this.client = new S3Client({
       endpoint: requiredEnv('S3_ENDPOINT'),
-      region: 'us-east-1',
+      region: process.env.S3_REGION || 'us-east-1',
       forcePathStyle: true,
       credentials: {
         accessKeyId: requiredEnv('S3_ACCESS_KEY'),
