@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ApiError, api } from '../api.ts'
 import { FormError } from '../FormError.tsx'
+import { browserDateToApi } from '../format.ts'
 
 type Named = {
   id: number
@@ -25,7 +26,7 @@ type WorkDay = {
   clients: WorkDayClient[]
 }
 
-function londonTodayDisplay(): string {
+function londonTodayInput(): string {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/London',
     day: '2-digit',
@@ -34,20 +35,10 @@ function londonTodayDisplay(): string {
   }).formatToParts(new Date())
   const read = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((part) => part.type === type)?.value ?? ''
-  return `${read('day')}/${read('month')}/${read('year')}`
+  return `${read('year')}-${read('month')}-${read('day')}`
 }
 
-function digitsToDisplay(raw: string): string {
-  const digits = raw.replace(/\D/g, '').slice(0, 8)
-  const day = digits.slice(0, 2)
-  const month = digits.slice(2, 4)
-  const year = digits.slice(4, 8)
-  if (digits.length <= 2) return day
-  if (digits.length <= 4) return `${day}/${month}`
-  return `${day}/${month}/${year}`
-}
-
-function displayFromApiDate(value: string | null): string | null {
+function inputFromApiDate(value: string | null): string | null {
   if (!value) return null
   const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value)
   if (!match) return null
@@ -62,34 +53,17 @@ function displayFromApiDate(value: string | null): string | null {
   ) {
     return null
   }
-  return `${match[1]}/${match[2]}/${match[3]}`
-}
-
-function toApiDate(display: string): string | null {
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(display)
-  if (!match) return null
-  const day = Number(match[1])
-  const month = Number(match[2])
-  const year = Number(match[3])
-  const probe = new Date(Date.UTC(year, month - 1, day))
-  if (
-    probe.getUTCFullYear() !== year ||
-    probe.getUTCMonth() !== month - 1 ||
-    probe.getUTCDate() !== day
-  ) {
-    return null
-  }
-  return `${match[1]}-${match[2]}-${match[3]}`
+  return `${match[3]}-${match[2]}-${match[1]}`
 }
 
 export function WorkSettingPage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const queriedDate = displayFromApiDate(params.get('date'))
-  const [dateText, setDateText] = useState(() => queriedDate ?? londonTodayDisplay())
+  const queriedDate = inputFromApiDate(params.get('date'))
+  const [date, setDate] = useState(() => queriedDate ?? londonTodayInput())
 
   useEffect(() => {
-    if (queriedDate) setDateText(queriedDate)
+    if (queriedDate) setDate(queriedDate)
   }, [queriedDate])
   const [workplaces, setWorkplaces] = useState<Named[]>([])
   const [clients, setClients] = useState<Named[]>([])
@@ -100,7 +74,7 @@ export function WorkSettingPage() {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
 
-  const apiDate = toApiDate(dateText)
+  const apiDate = browserDateToApi(date)
   const needsDirectory =
     directoryState === 'ready' && workplaces.length === 0 && clients.length === 0
   const canSave =
@@ -206,14 +180,10 @@ export function WorkSettingPage() {
           <input
             id="work-date"
             name="date"
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="DD/MM/YYYY"
-            value={dateText}
+            type="date"
+            value={date}
             onChange={(event) => {
-              setDateText(digitsToDisplay(event.target.value))
+              setDate(event.target.value)
               if (directoryState !== 'error') setError('')
             }}
           />
