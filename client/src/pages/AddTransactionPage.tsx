@@ -105,6 +105,25 @@ function parseWhole(value: string): number | null {
   return number
 }
 
+function readDuration(
+  hoursText: string,
+  minutesText: string,
+): { hours: number; minutes: number } | { error: string } {
+  const hours = hoursText === '' ? 0 : parseWhole(hoursText)
+  const minutes = minutesText === '' ? 0 : parseWhole(minutesText)
+  if (hours === null) return { error: 'Enter hours.' }
+  if (minutes === null || minutes > 59) return { error: 'Minutes are from 0 to 59.' }
+  if (hours === 0 && minutes === 0) return { error: 'The time is still empty.' }
+  return { hours, minutes }
+}
+
+function formatDuration(hours: number, minutes: number): string {
+  const parts: string[] = []
+  if (hours > 0) parts.push(`${hours}h`)
+  if (minutes > 0) parts.push(`${minutes}m`)
+  return parts.join(' ')
+}
+
 function formatMassage(totalMinutes: number): string {
   const safe = Number.isFinite(totalMinutes) ? Math.max(0, Math.trunc(totalMinutes)) : 0
   const hours = Math.trunc(safe / 60)
@@ -116,7 +135,8 @@ function logDetail(log: TreatmentLog): string {
   const parts: string[] = []
   if (log.treatmentType) parts.push(log.treatmentType.name)
   if (log.additionalFee) parts.push(log.additionalFee.name)
-  parts.push(`${log.hours}h ${log.minutes}m`)
+  const duration = formatDuration(log.hours, log.minutes)
+  if (duration) parts.push(duration)
   return parts.join(' · ')
 }
 
@@ -148,6 +168,11 @@ export function AddTransactionPage() {
   const [additionalFeeId, setAdditionalFeeId] = useState('')
   const [formError, setFormError] = useState('')
   const [pending, setPending] = useState(false)
+  const [editingId, setEditingId] = useState<number | null>(null)
+  const [editHoursText, setEditHoursText] = useState('')
+  const [editMinutesText, setEditMinutesText] = useState('')
+  const [editError, setEditError] = useState('')
+  const [editPending, setEditPending] = useState(false)
 
   useEffect(() => {
     let gone = false
@@ -162,6 +187,11 @@ export function AddTransactionPage() {
     setMinutesText('')
     setTreatmentTypeId('')
     setAdditionalFeeId('')
+    setEditingId(null)
+    setEditHoursText('')
+    setEditMinutesText('')
+    setEditError('')
+    setEditPending(false)
 
     const dayPath = `/work-days?date=${encodeURIComponent(date)}`
     const summaryPath = `/work-days/${encodeURIComponent(date)}/summary`
@@ -231,29 +261,17 @@ export function AddTransactionPage() {
     event.preventDefault()
     if (!ready || pending) return
     const autoClient = ready.day.workplace !== null
-    const hours = parseWhole(hoursText)
-    const minutes = minutesText === '' ? 0 : parseWhole(minutesText)
+    const duration = readDuration(hoursText, minutesText)
     const clientNumber = autoClient ? null : parseWhole(clientNumberText)
     if (!autoClient && clientNumber === null) {
       setFormError('Enter a client number.')
       return
     }
-    if (hours === null) {
-      setFormError('Enter hours.')
+    if ('error' in duration) {
+      setFormError(duration.error)
       return
     }
-    if (minutes === null) {
-      setFormError('Minutes are from 0 to 59.')
-      return
-    }
-    if (minutes > 59) {
-      setFormError('Minutes are from 0 to 59.')
-      return
-    }
-    if (hours === 0 && minutes === 0) {
-      setFormError('The time is still empty.')
-      return
-    }
+    const { hours, minutes } = duration
 
     const body: {
       clientNumber?: number
@@ -286,6 +304,45 @@ export function AddTransactionPage() {
       setFormError(err instanceof ApiError ? err.message : 'Could not save this client')
     } finally {
       setPending(false)
+    }
+  }
+
+  function startEdit(log: TreatmentLog) {
+    setEditingId(log.id)
+    setEditHoursText(log.hours === 0 ? '' : String(log.hours))
+    setEditMinutesText(String(log.minutes))
+    setEditError('')
+  }
+
+  function cancelEdit() {
+    setEditingId(null)
+    setEditHoursText('')
+    setEditMinutesText('')
+    setEditError('')
+  }
+
+  async function onSaveEdit(event: FormEvent<HTMLFormElement>, logId: number) {
+    event.preventDefault()
+    if (!ready || editPending) return
+    const duration = readDuration(editHoursText, editMinutesText)
+    if ('error' in duration) {
+      setEditError(duration.error)
+      return
+    }
+    setEditPending(true)
+    setEditError('')
+    try {
+      await api(`/work-days/${encodeURIComponent(date)}/logs/${logId}`, {
+        method: 'PATCH',
+        body: duration,
+      })
+      const summary = await api<DaySummary>(`/work-days/${encodeURIComponent(date)}/summary`)
+      setReady((current) => (current ? { ...current, summary } : current))
+      cancelEdit()
+    } catch (err) {
+      setEditError(err instanceof ApiError ? err.message : 'Could not update this time')
+    } finally {
+      setEditPending(false)
     }
   }
 
@@ -526,8 +583,8 @@ export function AddTransactionPage() {
                   ? 'The next number is ready. Choose a name, or leave it and save. '
                   : 'The client number is assigned for you. Enter the time and save. '
                 : null}
-              Leaving the treatment type empty uses the default hourly rate of{' '}
-              {formatPounds(ready.defaultHourlyRatePence)}.
+              Leave Hours empty for a visit under one hour. Leaving the treatment type empty uses
+              the default hourly rate of {formatPounds(ready.defaultHourlyRatePence)}.
             </p>
             {!autoClient && clients.length === 0 ? (
               <p className="notice">
@@ -553,16 +610,114 @@ export function AddTransactionPage() {
                 <p className="notice">No clients saved yet.</p>
               ) : (
                 <ul className="saved-list">
-                  {logs.map((log) => (
-                    <li key={log.id} className="saved-row">
-                      <span className="client-number">{log.clientNumber}</span>
-                      <div>
-                        <p className="saved-name">{log.client.name}</p>
-                        <p className="saved-detail">{logDetail(log)}</p>
-                      </div>
-                      <p className="saved-amount">{formatPounds(log.amountPence)}</p>
-                    </li>
-                  ))}
+                  {logs.map((log) => {
+                    const editing = editingId === log.id
+                    return (
+                      <li key={log.id} className={editing ? 'saved-row editing' : 'saved-row'}>
+                        <span className="client-number">{log.clientNumber}</span>
+                        <div>
+                          <p className="saved-name">{log.client.name}</p>
+                          <p className="saved-detail">{logDetail(log)}</p>
+                        </div>
+                        <div className="saved-side">
+                          <p className="saved-amount">{formatPounds(log.amountPence)}</p>
+                          {editing ? null : (
+                            <button
+                              className="quiet"
+                              type="button"
+                              onClick={() => startEdit(log)}
+                            >
+                              Edit time
+                            </button>
+                          )}
+                        </div>
+                        {editing ? (
+                          <form
+                            className="saved-edit"
+                            noValidate
+                            onSubmit={(event) => void onSaveEdit(event, log.id)}
+                          >
+                            <div className="time-grid">
+                              <div className="field">
+                                <label htmlFor={`saved-hours-${log.id}`}>Hours</label>
+                                <input
+                                  id={`saved-hours-${log.id}`}
+                                  name="hours"
+                                  type="text"
+                                  inputMode="numeric"
+                                  autoComplete="off"
+                                  spellCheck={false}
+                                  value={editHoursText}
+                                  onChange={(event) => {
+                                    setEditHoursText(
+                                      event.target.value.replace(/\D/g, '').slice(0, 4),
+                                    )
+                                    setEditError('')
+                                  }}
+                                />
+                              </div>
+                              <div className="field">
+                                <label htmlFor={`saved-minutes-${log.id}`}>Minutes</label>
+                                <div className="minute-row">
+                                  {MINUTE_CHOICES.map((choice) => {
+                                    const selected = editMinutesText === String(choice)
+                                    return (
+                                      <button
+                                        key={choice}
+                                        type="button"
+                                        className={selected ? 'minute selected' : 'minute'}
+                                        aria-pressed={selected}
+                                        onClick={() => {
+                                          setEditMinutesText(String(choice))
+                                          setEditError('')
+                                        }}
+                                      >
+                                        {choice}
+                                      </button>
+                                    )
+                                  })}
+                                  <input
+                                    id={`saved-minutes-${log.id}`}
+                                    name="minutes"
+                                    type="text"
+                                    inputMode="numeric"
+                                    autoComplete="off"
+                                    spellCheck={false}
+                                    value={editMinutesText}
+                                    onChange={(event) => {
+                                      setEditMinutesText(
+                                        event.target.value.replace(/\D/g, '').slice(0, 2),
+                                      )
+                                      setEditError('')
+                                    }}
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                            <FormError message={editError} />
+                            <div className="row-actions">
+                              <button
+                                className="quiet"
+                                type="submit"
+                                disabled={editPending}
+                                aria-busy={editPending || undefined}
+                              >
+                                Save time
+                              </button>
+                              <button
+                                className="quiet"
+                                type="button"
+                                disabled={editPending}
+                                onClick={cancelEdit}
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </form>
+                        ) : null}
+                      </li>
+                    )
+                  })}
                 </ul>
               )}
             </section>

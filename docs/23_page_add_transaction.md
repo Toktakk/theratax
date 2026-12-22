@@ -2,7 +2,7 @@
 
 Index: [Screen plan](18_plan_pages.md). Route `/log`. File `client/src/pages/AddTransactionPage.tsx`.
 
-The API is `GET /work-days/:date/summary` and `POST /work-days/:date/logs`. The date comes from the `date` query. If it is missing, use today in London.
+The API is `GET /work-days/:date/summary`, `POST /work-days/:date/logs`, and `PATCH /work-days/:date/logs/:id`. The date comes from the `date` query. If it is missing, use today in London.
 
 ## On the screen
 
@@ -15,7 +15,7 @@ When the day has a workplace, do not ask the user to type a client number. Show 
 The form:
 
 - Client number, an integer. A helper list shows the number and the name from the work day. Clicking a name fills the number.
-- Hours.
+- Hours. Empty means 0, so a visit under one hour only needs Minutes.
 - Minutes, as buttons 0, 15, 30, 45, and you can still type a number from 0 to 59.
 - Treatment type, optional. The list comes from `GET /treatment-types`. Empty means the default rate.
 - Extra, optional. The list comes from `GET /additional-fees`.
@@ -23,7 +23,7 @@ The form:
 
 After a successful save, clear the form but keep the date, then reload the summary.
 
-The `Saved today` column shows rows from `logs`, ordered by number.
+The `Saved today` column shows rows from `logs`, ordered by number. Each row has `Edit time`. Saving sends `PATCH` with the new hours and minutes, then reloads the summary so the row amount and the day's totals follow the new time. Empty Hours still means 0.
 
 The day's totals box:
 
@@ -39,7 +39,7 @@ A closing line says that leaving the treatment type empty uses the default hourl
 
 Do not let the user type a money total. Do not send `amountPence`. A number that is not on that day is left for the API to answer, then show `Client number is not on this work day`. A duplicate number shows the `409` message as it is.
 
-If hours and minutes are both zero, do not send. Show that the time is still empty.
+If hours and minutes are both zero, do not send. Show that the time is still empty. Empty Hours with Minutes of 30 is 30 minutes, and it is sent as `hours` 0.
 
 ## Pass check
 

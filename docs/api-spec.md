@@ -68,6 +68,7 @@ There is no `passwordHash` in JSON. Business fields are `null` until they are sa
 | PUT | `/work-days` | 9 | Set or overwrite a work day |
 | GET | `/work-days?date=` | 9 | Read one work day |
 | POST | `/work-days/:date/logs` | 10 | Log one person's treatment |
+| PATCH | `/work-days/:date/logs/:id` | 10 | Change the hours and minutes of a saved row |
 | GET | `/work-days/:date/summary` | 10 | The day's rows and money received |
 | GET | `/income?taxYear=2026` | 10 | The year's income, from treatment rows |
 | POST | `/expenses` | 11 | Log an expense |
@@ -287,6 +288,17 @@ Success is `201`.
 ```
 
 When there is no treatment type, `treatmentType` is `null`. When there is no extra, `additionalFee` is `null`. `client.automatic` is true when the server numbered that person at a workplace. The income table collapses those rows by workplace and day. A named client has `automatic` false and stays a separate row.
+
+`PATCH /work-days/18-11-2026/logs/1`
+
+```json
+{
+  "hours": 0,
+  "minutes": 30
+}
+```
+
+`hours` and `minutes` follow the same rules as `POST`. The server recalculates `basePence` and `amountPence` from the row's existing treatment type and extra. Success is `200` in the treatment-row shape. A missing row, or a row that is not on that day, gets `404`. If that day is already on an invoice, the result is `409` and `message` is `That day is already on an invoice`.
 
 `GET /work-days/18-11-2026/summary`
 

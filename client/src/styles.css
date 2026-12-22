@@ -1194,6 +1194,26 @@ a.accent {
   align-items: center;
 }
 
+.saved-row.editing {
+  align-items: start;
+}
+
+.saved-side {
+  display: grid;
+  justify-items: end;
+  gap: 0.35rem;
+}
+
+.saved-edit {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.saved-edit .time-grid {
+  grid-template-columns: 1fr;
+}
+
 .saved-name,
 .saved-detail,
 .saved-amount {

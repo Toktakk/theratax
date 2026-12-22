@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { calculateDayPay } from '../tax-engine/day-pay.js';
 import { treatmentBasePence } from '../tax-engine/treatment-amount.js';
@@ -15,6 +16,7 @@ import {
 import { civilDateToNoonUtc, noonUtcToCivilDate } from '../work-days/dates.js';
 import { clientLabel } from './client-label.js';
 import type { CreateTreatmentLogDto } from './dto/create-treatment-log.dto.js';
+import type { UpdateTreatmentLogDto } from './dto/update-treatment-log.dto.js';
 
 const treatmentLogSelect = {
   id: true,
@@ -279,6 +281,52 @@ export class TreatmentsService {
     });
   }
 
+  async update(
+    userId: number,
+    date: string,
+    id: number,
+    dto: UpdateTreatmentLogDto,
+  ) {
+    const workDay = await this.findWorkDay(userId, date);
+    const existing = await this.prisma.treatmentLog.findFirst({
+      where: { id, userId, workDayId: workDay.id },
+      select: {
+        id: true,
+        treatmentTypeId: true,
+        feePence: true,
+      },
+    });
+    if (!existing) {
+      throw new NotFoundException();
+    }
+    await this.assertDayNotOnInvoice(workDay.id);
+    if (dto.hours * 60 + dto.minutes === 0) {
+      throw new BadRequestException('Treatment time is empty');
+    }
+
+    const hourlyRatePence = await this.hourlyRatePence(
+      userId,
+      existing.treatmentTypeId,
+      workDay.user.defaultHourlyRatePence,
+    );
+    const basePence = treatmentBasePence(
+      hourlyRatePence,
+      dto.hours,
+      dto.minutes,
+    );
+    const updated = await this.prisma.treatmentLog.update({
+      where: { id: existing.id },
+      data: {
+        hours: dto.hours,
+        minutes: dto.minutes,
+        basePence,
+        amountPence: basePence + existing.feePence,
+      },
+      select: treatmentLogSelect,
+    });
+    return toTreatmentLog(updated);
+  }
+
   async summary(userId: number, date: string) {
     const workDay = await this.findWorkDay(userId, date);
     const logs = await this.prisma.treatmentLog.findMany({
@@ -334,6 +382,53 @@ export class TreatmentsService {
       taxYear: window.label,
       rows: rows.map((row) => toTreatmentLog(row)),
     };
+  }
+
+  private async assertDayNotOnInvoice(workDayId: number): Promise<void> {
+    const day = await this.prisma.workDay.findUnique({
+      where: { id: workDayId },
+      select: {
+        userId: true,
+        occurredOn: true,
+        workplaceId: true,
+        treatmentLogs: { select: { clientId: true } },
+      },
+    });
+    if (!day) {
+      return;
+    }
+    const occurredOn = civilDateToNoonUtc(noonUtcToCivilDate(day.occurredOn));
+    const clientIds = [
+      ...new Set(day.treatmentLogs.map((log) => log.clientId)),
+    ];
+    const recipient: Prisma.InvoiceWhereInput[] = [];
+    if (day.workplaceId !== null) {
+      recipient.push({
+        recipientType: 'workplace',
+        recipientId: day.workplaceId,
+      });
+    }
+    if (clientIds.length > 0) {
+      recipient.push({
+        recipientType: 'client',
+        recipientId: { in: clientIds },
+      });
+    }
+    if (recipient.length === 0) {
+      return;
+    }
+    const invoice = await this.prisma.invoice.findFirst({
+      where: {
+        userId: day.userId,
+        periodStart: { lte: occurredOn },
+        periodEnd: { gte: occurredOn },
+        OR: recipient,
+      },
+      select: { id: true },
+    });
+    if (invoice) {
+      throw new ConflictException('That day is already on an invoice');
+    }
   }
 
   private async findWorkDay(userId: number, date: string) {

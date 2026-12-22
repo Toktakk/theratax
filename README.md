@@ -12,7 +12,7 @@ The figures are for planning. They are an estimate, not a tax return and not adv
 - Save the business name, the address printed on an invoice, and a default hourly rate. A new account starts at £25.
 - Keep workplaces, clients, treatment types with an hourly rate, weekday and weekend guarantees, and fixed extras. A new account starts at a £100 weekday guarantee and a £150 weekend guarantee.
 - Set one work day: one date, one workplace, and any number of clients. The order in the list is that day's client number.
-- Log a treatment one person at a time. The row total is the time charge plus any extra. With no treatment type, the default hourly rate is used.
+- Log a treatment one person at a time. Hours may be left empty for a visit under one hour. A saved row can have its time changed later. The row total is the time charge plus any extra. With no treatment type, the default hourly rate is used.
 - Money received on a day with at least one treatment is the treatment total or that day's guarantee, whichever is higher. A date with no treatment row stays at zero.
 - Log an expense with a date, payee, detail, amount, and category. Attach one JPEG, PNG, WebP, or PDF, up to 10 MiB. The link that opens the file lasts 15 minutes.
 - Issue an invoice to a workplace or a client for one day, one week, or one month, from rows already saved. Download a PDF and mark it paid. Paying does not create a second income row, and it does not change the tax totals.
@@ -124,6 +124,10 @@ The client runs at http://localhost:5173. With no session, the only screens are 
 - Client: React 19, React Router 7, Vite
 
 The API listens on http://localhost:3000. The client calls that origin, and CORS allows http://localhost:5173 only. There is no `/api` prefix. The HTTP contract is [docs/api-spec.md](docs/api-spec.md).
+
+The client is a web app for a current desktop browser and a phone-width browser. The layout changes at 980px and 640px. Open http://localhost:5173.
+
+Acceptance criteria and test results are in [docs/capstone.md](docs/capstone.md).
 
 ## Prerequisites
 
