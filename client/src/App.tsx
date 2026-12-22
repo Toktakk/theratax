@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BrowserRouter, NavLink, Navigate, Outlet, Route, Routes, useNavigate } from 'react-router'
+import { BrowserRouter, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { api, setUnauthorizedHandler } from './api.ts'
 import { AddTransactionPage } from './pages/AddTransactionPage.tsx'
 import { BusinessSettingsPage } from './pages/BusinessSettingsPage.tsx'
@@ -29,7 +29,9 @@ const menu = [
 
 function AppShell({ onSessionEnd }: { onSessionEnd: () => void }) {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [name, setName] = useState('')
+  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
     let gone = false
@@ -45,6 +47,10 @@ function AppShell({ onSessionEnd }: { onSessionEnd: () => void }) {
     }
   }, [])
 
+  useEffect(() => {
+    setMenuOpen(false)
+  }, [pathname])
+
   async function signOut() {
     try {
       await api('/auth/logout', { method: 'POST' })
@@ -58,7 +64,7 @@ function AppShell({ onSessionEnd }: { onSessionEnd: () => void }) {
 
   return (
     <div className="shell">
-      <aside className="sidebar">
+      <aside className={menuOpen ? 'sidebar open' : 'sidebar'}>
         <div className="brand">
           <img src="/logo-mark.svg?v=13" alt="" width="36" height="36" />
           <div>
@@ -66,7 +72,16 @@ function AppShell({ onSessionEnd }: { onSessionEnd: () => void }) {
             <span>CALM BOOKS. CLEAR MIND.</span>
           </div>
         </div>
-        <nav aria-label="Main">
+        <button
+          type="button"
+          className="menu-toggle"
+          aria-expanded={menuOpen}
+          aria-controls="main-menu"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? 'Close' : 'Menu'}
+        </button>
+        <nav id="main-menu" aria-label="Main">
           {menu.map((item) => (
             <NavLink
               key={item.to}

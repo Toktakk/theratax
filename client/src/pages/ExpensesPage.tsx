@@ -490,7 +490,7 @@ export function ExpensesPage() {
           <h2 id="expense-table-heading" className="sr-only">
             Expenses for {expenses.taxYear}
           </h2>
-          <div className="table-scroll">
+          <div className="table-scroll expense-list">
             <table className="activity">
               <thead>
                 <tr>
@@ -510,8 +510,8 @@ export function ExpensesPage() {
               <tbody>
                 {expenses.rows.map((row) => (
                   <tr key={row.id}>
-                    <td>{displayDate(row.occurredOn)}</td>
-                    <td>
+                    <td data-label="Date">{displayDate(row.occurredOn)}</td>
+                    <td data-label="Payee">
                       <span className="activity-title">{row.payee}</span>
                       {previews[row.id] ? (
                         <img
@@ -521,8 +521,8 @@ export function ExpensesPage() {
                         />
                       ) : null}
                     </td>
-                    <td>{row.detail}</td>
-                    <td>
+                    <td data-label="Detail">{row.detail}</td>
+                    <td data-label="Type">
                       <div className="expense-type">
                         <select
                           aria-label={`Type for ${row.payee}`}
@@ -548,14 +548,16 @@ export function ExpensesPage() {
                         {categoryError?.id === row.id ? <FormError message={categoryError.message} /> : null}
                       </div>
                     </td>
-                    <td>
+                    <td data-label="Status">
                       <span className={row.hasReceipt ? 'status filed' : 'status needed'}>
                         {row.hasReceipt ? 'Receipt filed' : 'Receipt needed'}
                       </span>
                       {receiptError?.id === row.id ? <FormError message={receiptError.message} /> : null}
                     </td>
-                    <td className="num negative">{formatExpense(row.amountPence)}</td>
-                    <td className="open">
+                    <td className="num negative" data-label="Amount">
+                      {formatExpense(row.amountPence)}
+                    </td>
+                    <td className="open" data-label="Receipt">
                       <div className="row-actions">
                         <label className="quiet">
                           {attachingId === row.id ? 'Attaching…' : 'Attach receipt'}
