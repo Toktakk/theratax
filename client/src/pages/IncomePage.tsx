@@ -3,6 +3,9 @@ import { Link } from 'react-router'
 import { ApiError, api } from '../api.ts'
 import { FormError } from '../FormError.tsx'
 import { displayDate, formatPounds } from '../format.ts'
+import { TaxYearSelect } from '../TaxYearSelect.tsx'
+import { taxYearWindow } from '../tax-year.ts'
+import { useTaxYear } from '../useTaxYear.ts'
 
 type Named = {
   id: number
@@ -34,16 +37,12 @@ type IncomeList = {
 }
 
 type TaxSummary = {
-  periodStart: string
-  periodEnd: string
   incomePence: number
 }
 
 type Dashboard = {
   incomeThisMonthPence: number
 }
-
-const TAX_YEAR = 2026
 
 function clientCountDetail(count: number): string {
   return count === 1 ? '1 client' : `${count} clients`
@@ -95,6 +94,7 @@ function formatDuration(totalMinutes: number): string {
 }
 
 export function IncomePage() {
+  const { taxYear, years, setTaxYear } = useTaxYear()
   const [income, setIncome] = useState<IncomeList | null>(null)
   const [summary, setSummary] = useState<TaxSummary | null>(null)
   const [monthPence, setMonthPence] = useState<number | null>(null)
@@ -103,9 +103,13 @@ export function IncomePage() {
 
   useEffect(() => {
     let gone = false
+    setLoading(true)
+    setError('')
+    setIncome(null)
+    setSummary(null)
     Promise.all([
-      api<IncomeList>(`/income?taxYear=${TAX_YEAR}`),
-      api<TaxSummary>(`/tax/summary?taxYear=${TAX_YEAR}`),
+      api<IncomeList>(`/income?taxYear=${taxYear}`),
+      api<TaxSummary>(`/tax/summary?taxYear=${taxYear}`),
       api<Dashboard>('/dashboard'),
     ])
       .then(([rows, tax, dashboard]) => {
@@ -116,6 +120,8 @@ export function IncomePage() {
       })
       .catch((err: unknown) => {
         if (gone || (err instanceof ApiError && err.status === 401)) return
+        setIncome(null)
+        setSummary(null)
         setError(err instanceof ApiError ? err.message : 'Could not load income')
       })
       .finally(() => {
@@ -124,11 +130,35 @@ export function IncomePage() {
     return () => {
       gone = true
     }
-  }, [])
+  }, [taxYear])
+
+  const yearWindow = taxYearWindow(taxYear)
+  const range = `${displayDate(yearWindow.periodStart)} – ${displayDate(yearWindow.periodEnd)}`
+
+  const header = (
+    <header className="income-head">
+      <div>
+        <h1>Income</h1>
+        <p className="income-range">{range}</p>
+      </div>
+      <div className="income-head-actions">
+        <TaxYearSelect
+          id="income-tax-year"
+          taxYear={taxYear}
+          years={years}
+          onChange={setTaxYear}
+        />
+        <Link className="primary" to="/log">
+          Add transaction
+        </Link>
+      </div>
+    </header>
+  )
 
   if (loading || !income || !summary || monthPence === null) {
     return (
       <section className="income-page">
+        {header}
         {error ? <FormError message={error} /> : <p className="notice">Loading…</p>}
       </section>
     )
@@ -139,19 +169,10 @@ export function IncomePage() {
     0,
   )
   const tableRows = incomeTableRows(income.rows)
-  const range = `${displayDate(summary.periodStart)} – ${displayDate(summary.periodEnd)}`
 
   return (
     <section className="income-page">
-      <header className="income-head">
-        <div>
-          <h1>Income</h1>
-          <p className="income-range">{range}</p>
-        </div>
-        <Link className="primary" to="/log">
-          Add transaction
-        </Link>
-      </header>
+      {header}
 
       <div className="metric-grid">
         <article className="metric">

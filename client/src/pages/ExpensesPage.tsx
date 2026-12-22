@@ -2,6 +2,14 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { ApiError, api } from '../api.ts'
 import { FormError } from '../FormError.tsx'
 import { browserDateToApi, displayDate, formatPounds, penceFromParts } from '../format.ts'
+import { TaxYearSelect } from '../TaxYearSelect.tsx'
+import {
+  defaultExpenseDateInput,
+  taxYearLabel,
+  taxYearOfApiDate,
+  taxYearWindow,
+} from '../tax-year.ts'
+import { useTaxYear } from '../useTaxYear.ts'
 
 type ExpenseTreatment = 'allowable' | 'business_share' | 'not_allowable'
 
@@ -37,9 +45,6 @@ type ReceiptLink = {
   url: string
 }
 
-const TAX_YEAR = 2026
-const YEAR_RANGE = `${displayDate('06-04-2026')} – ${displayDate('05-04-2027')}`
-
 function londonParts(): { day: string; month: string; year: string } {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Europe/London',
@@ -50,11 +55,6 @@ function londonParts(): { day: string; month: string; year: string } {
   const read = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((part) => part.type === type)?.value ?? ''
   return { day: read('day'), month: read('month'), year: read('year') }
-}
-
-function londonTodayInput(): string {
-  const { day, month, year } = londonParts()
-  return `${year}-${month}-${day}`
 }
 
 function londonTodayApi(): string {
@@ -104,11 +104,12 @@ function treatmentClass(treatment: ExpenseTreatment): string {
 }
 
 export function ExpensesPage() {
+  const { taxYear, years, setTaxYear } = useTaxYear()
   const payeeRef = useRef<HTMLInputElement>(null)
   const [expenses, setExpenses] = useState<ExpenseList | null>(null)
   const [loadError, setLoadError] = useState('')
   const [loading, setLoading] = useState(true)
-  const [date, setDate] = useState(londonTodayInput)
+  const [date, setDate] = useState(() => defaultExpenseDateInput(taxYear))
   const [payee, setPayee] = useState('')
   const [category, setCategory] = useState('')
   const [detail, setDetail] = useState('')
@@ -124,12 +125,16 @@ export function ExpensesPage() {
 
   useEffect(() => {
     let gone = false
-    api<ExpenseList>(`/expenses?taxYear=${TAX_YEAR}`)
+    setLoading(true)
+    setLoadError('')
+    setDate(defaultExpenseDateInput(taxYear))
+    api<ExpenseList>(`/expenses?taxYear=${taxYear}`)
       .then((list) => {
         if (!gone) setExpenses(list)
       })
       .catch((err: unknown) => {
         if (gone || (err instanceof ApiError && err.status === 401)) return
+        setExpenses(null)
         setLoadError(err instanceof ApiError ? err.message : 'Could not load expenses')
       })
       .finally(() => {
@@ -138,10 +143,10 @@ export function ExpensesPage() {
     return () => {
       gone = true
     }
-  }, [])
+  }, [taxYear])
 
   async function reloadList(): Promise<ExpenseList> {
-    const list = await api<ExpenseList>(`/expenses?taxYear=${TAX_YEAR}`)
+    const list = await api<ExpenseList>(`/expenses?taxYear=${taxYear}`)
     setExpenses(list)
     return list
   }
@@ -198,19 +203,24 @@ export function ExpensesPage() {
           category,
         },
       })
-      try {
-        await reloadList()
-      } catch {
-        setExpenses((current) =>
-          current
-            ? {
-                ...current,
-                rows: [created, ...current.rows.filter((row) => row.id !== created.id)],
-              }
-            : { taxYear: '2026-27', categories: [], rows: [created] },
-        )
+      const createdYear = taxYearOfApiDate(created.occurredOn)
+      if (createdYear !== null && createdYear !== taxYear) {
+        setTaxYear(createdYear)
+      } else {
+        try {
+          await reloadList()
+        } catch {
+          setExpenses((current) =>
+            current
+              ? {
+                  ...current,
+                  rows: [created, ...current.rows.filter((row) => row.id !== created.id)],
+                }
+              : { taxYear: taxYearLabel(taxYear), categories: [], rows: [created] },
+          )
+        }
       }
-      setDate(londonTodayInput())
+      setDate(defaultExpenseDateInput(createdYear ?? taxYear))
       setPayee('')
       setCategory('')
       setDetail('')
@@ -323,9 +333,27 @@ export function ExpensesPage() {
     }
   }
 
+  const yearWindow = taxYearWindow(taxYear)
+  const yearRange = `${displayDate(yearWindow.periodStart)} – ${displayDate(yearWindow.periodEnd)}`
+  const header = (
+    <header className="expense-head">
+      <div>
+        <h1>Expenses</h1>
+        <p className="expense-range">{yearRange}</p>
+      </div>
+      <TaxYearSelect
+        id="expense-tax-year"
+        taxYear={taxYear}
+        years={years}
+        onChange={setTaxYear}
+      />
+    </header>
+  )
+
   if (loading || !expenses) {
     return (
       <section className="expense-page">
+        {header}
         {loadError ? <FormError message={loadError} /> : <p className="notice">Loading…</p>}
       </section>
     )
@@ -341,12 +369,7 @@ export function ExpensesPage() {
 
   return (
     <section className="expense-page">
-      <header className="expense-head">
-        <div>
-          <h1>Expenses</h1>
-          <p className="expense-range">{YEAR_RANGE}</p>
-        </div>
-      </header>
+      {header}
 
       <form className="panel expense-form" noValidate onSubmit={(event) => void onSubmit(event)}>
         <div className="field">

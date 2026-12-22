@@ -1334,6 +1334,36 @@ a.accent {
   font-weight: 650;
 }
 
+.income-head-actions {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.tax-year-field {
+  min-width: 9.5rem;
+}
+
+.tax-year-field label {
+  font-weight: 650;
+  font-size: 0.92rem;
+}
+
+.tax-year-field select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.7rem 0.85rem;
+  background: var(--card);
+  color: var(--ink);
+}
+
+.tax-year-field select:focus {
+  outline: 2px solid color-mix(in srgb, var(--primary) 35%, white);
+  border-color: var(--primary);
+}
+
 .income-page .metric-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -1377,7 +1407,9 @@ a.accent {
   }
 
   .income-head a.primary,
-  .income-empty a.primary {
+  .income-empty a.primary,
+  .income-head-actions,
+  .income-head-actions .tax-year-field {
     width: 100%;
   }
 }
@@ -1666,6 +1698,10 @@ label.quiet:has(input:disabled) {
 
   .expense-page h1 {
     font-size: 1.6rem;
+  }
+
+  .expense-head .tax-year-field {
+    width: 100%;
   }
 
   .expense-page .expense-list {
@@ -2028,6 +2064,14 @@ label.quiet:has(input:disabled) {
   gap: 0.55rem;
 }
 
+.tax-heading-row {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
 .tax-page h1 {
   margin: 0;
   font-size: 2rem;
@@ -2182,6 +2226,10 @@ label.quiet:has(input:disabled) {
 @media (max-width: 800px) {
   .tax-page h1 {
     font-size: 1.6rem;
+  }
+
+  .tax-heading-row .tax-year-field {
+    width: 100%;
   }
 }
 

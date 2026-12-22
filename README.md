@@ -16,7 +16,7 @@ The figures are for planning. They are an estimate, not a tax return and not adv
 - Money received on a day with at least one treatment is the treatment total or that day's guarantee, whichever is higher. A date with no treatment row stays at zero.
 - Log an expense with a date, payee, detail, amount, and category. Attach one JPEG, PNG, WebP, or PDF, up to 10 MiB. The link that opens the file lasts 15 minutes.
 - Issue an invoice to a workplace or a client for one day, one week, or one month, from rows already saved. Download a PDF and mark it paid. Paying does not create a second income row, and it does not change the tax totals.
-- Read this month on the dashboard, and the estimate for a supported tax year. Money set aside is a figure you type. It is stored, and it is not part of the estimate.
+- Read this month on the dashboard, and the estimate for a supported tax year. Income, Expenses, and Tax summary can switch among the supported years. Money set aside is a figure you type. It is stored, and it is not part of the estimate.
 
 ## Screens
 
@@ -30,10 +30,10 @@ The client runs at http://localhost:5173. With no session, the only screens are 
 | `/work-setting` | Set the date, the workplace, and the clients for that day. |
 | `/dashboard` | This month's totals, tax-year profit, and recent activity. |
 | `/log` | Log a treatment one person at a time. |
-| `/income` | Treatment rows for the tax year. |
+| `/income` | Treatment rows for a supported tax year. |
 | `/expenses` | Expenses, categories, and a receipt on a row when there is a file. |
 | `/invoices` | Preview, issue, mark paid, and download a PDF. |
-| `/tax` | Estimated tax for the tax year, and money already set aside. |
+| `/tax` | Estimated tax for a supported tax year, and money already set aside. |
 | `/directory` | Workplaces, clients, treatment types, guarantees, and extras. |
 | `/settings` | Account, business name, address, and the default hourly rate. |
 
@@ -216,6 +216,5 @@ A tax year runs from 6 April to 5 April. Supported years run from 2026 through t
 
 ## Known limitations
 
-- Income, Expenses, and Tax summary stay on tax year 2026–27. Those screens do not offer a year picker.
-- Tax figures are an estimate for planning. They are not a tax return and not advice. Tax summary says `This is an estimate for 2026-27.`
+- Tax figures are an estimate for planning. They are not a tax return and not advice. Tax summary names the selected year, for example `This is an estimate for 2026-27.`
 - Sample files for a demo live in `docs/samples/`. Use dummy data only.

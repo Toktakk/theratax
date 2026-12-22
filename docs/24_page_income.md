@@ -2,15 +2,15 @@
 
 Index: [Screen plan](18_plan_pages.md). Route `/income`. File `client/src/pages/IncomePage.tsx`.
 
-The API is `GET /income?taxYear=2026` and `GET /dashboard` for this month's card. If this month's total is calculated from income rows alone, the guarantee top-up is missed. Use `incomeThisMonthPence` from the dashboard as the month card, and use the rows from `/income` as the table.
+The API is `GET /income?taxYear=` for the selected start year, `GET /tax/summary?taxYear=` for the same year, and `GET /dashboard` for this month's card. The screen starts on the tax year that contains today in London. A year picker lists every supported year from 2026 through that year. If this month's total is calculated from income rows alone, the guarantee top-up is missed. Use `incomeThisMonthPence` from the dashboard as the month card, and use the rows from `/income` as the table.
 
 ## On the screen
 
-Heading `Income`. Range line `6 Apr 2026 – 5 Apr 2027`. A button to `/log`.
+Heading `Income`. Range line for the selected year, such as `6 Apr 2026 – 5 Apr 2027`. A tax-year picker. A button to `/log`.
 
 Cards:
 
-- Year income comes from `incomePence` of `GET /tax/summary?taxYear=2026`. This total includes each day's guarantee top-up. The table from `/income` has only each person's treatment charge, so it cannot be summed into the year card.
+- Year income comes from `incomePence` of `GET /tax/summary?taxYear=` for the selected year. This total includes each day's guarantee top-up. The table from `/income` has only each person's treatment charge, so it cannot be summed into the year card.
 - This month, from `incomeThisMonthPence`.
 - Total time, from the sum of hours and minutes of the rows in that year. This can come from the table, because a guarantee top-up has no time.
 

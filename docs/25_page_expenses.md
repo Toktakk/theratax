@@ -2,11 +2,11 @@
 
 Index: [Screen plan](18_plan_pages.md). Route `/expenses`. File `client/src/pages/ExpensesPage.tsx`.
 
-The API is `POST /expenses`, `GET /expenses?taxYear=2026`, `POST /expenses/:id/receipt`, and `GET /expenses/:id/receipt`.
+The API is `POST /expenses`, `GET /expenses?taxYear=` for the selected start year, `POST /expenses/:id/receipt`, and `GET /expenses/:id/receipt`. The screen starts on the tax year that contains today in London. A year picker lists every supported year from 2026 through that year.
 
 ## On the screen
 
-Heading `Expenses`. Year range `6 Apr 2026 – 5 Apr 2027`.
+Heading `Expenses`. Year range for the selected year, such as `6 Apr 2026 – 5 Apr 2027`. A tax-year picker.
 
 A form to add a row: date, payee, detail, and an amount as a pounds field and a pence field. A save button. This form is not a separate page in the sketch. It lives on this page, because without it the list has no way to appear.
 

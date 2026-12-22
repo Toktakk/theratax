@@ -11,6 +11,7 @@ import {
   percentChange,
   taxYearSoFar,
 } from '../format.ts'
+import { defaultTaxYear, setAsideDeadline } from '../tax-year.ts'
 
 type CashMonth = {
   month: string
@@ -187,7 +188,7 @@ export function DashboardPage() {
         <article className="metric">
           <h2>Estimated tax</h2>
           <p className="amount">{formatPounds(dashboard.estimatedTaxOwedPence)}</p>
-          <p className="sub">Set aside by 31 Jan 2028</p>
+          <p className="sub">Set aside by {setAsideDeadline(defaultTaxYear())}</p>
         </article>
       </div>
 
@@ -209,7 +210,7 @@ export function DashboardPage() {
               <span style={{ width: `${progressWidth}%` }} />
             </div>
           </div>
-          <Link to="/tax">Tax summary</Link>
+          <Link to={`/tax?taxYear=${defaultTaxYear()}`}>Tax summary</Link>
         </div>
       </section>
 
@@ -260,7 +261,15 @@ export function DashboardPage() {
                     </td>
                     <td className="num">{formatPounds(row.amountPence)}</td>
                     <td className="open">
-                      <Link to={row.kind === 'treatment' ? '/income' : '/expenses'}>View all</Link>
+                      <Link
+                        to={
+                          row.kind === 'treatment'
+                            ? `/income?taxYear=${defaultTaxYear()}`
+                            : `/expenses?taxYear=${defaultTaxYear()}`
+                        }
+                      >
+                        View all
+                      </Link>
                     </td>
                   </tr>
                 ))

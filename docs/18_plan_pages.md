@@ -56,7 +56,7 @@ With no token, the only screens are sign in, register, and forgot password. With
 - `client/src/FormError.tsx` shows the message from a failed request
 - Colours are the variables in `client/src/styles.css`, from [Periwinkle & Apricot](../design/periwinkle-apricot/palette.css). Friendly Periwinkle `#5B6AD0` is the primary button, the selected menu item, and links. Cloud Lavender `#EEF0FB` is the sidebar. Soft Apricot `#FB923C` is a small brand mark, including the lower piece of the logo. Fresh Mint `#10B981` is a success or income. Danger `#9D2C2C` is an error or an expense. Snow Mist `#F8FAFC` is the page background. Midnight Ink `#1E293B` is the text.
 
-Money on screen is pounds. Money in the API is pence. £20 is `2000`. A date on screen may be shown as `18 Nov 2026`, but the value you send is `DD-MM-YYYY`. An empty date field at create time uses today in `Europe/London`. The year on these pages is 6 April 2026 to 5 April 2027.
+Money on screen is pounds. Money in the API is pence. £20 is `2000`. A date on screen may be shown as `18 Nov 2026`, but the value you send is `DD-MM-YYYY`. An empty date field at create time uses today in `Europe/London`. Income, Expenses, and Tax start on the tax year that contains today in London, and offer a picker for every supported year from 2026–27 through that year.
 
 ## Rules that cross pages
 

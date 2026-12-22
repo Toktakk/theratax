@@ -2,6 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { ApiError, api } from '../api.ts'
 import { FormError } from '../FormError.tsx'
 import { formatPounds, penceFromParts } from '../format.ts'
+import { TaxYearSelect } from '../TaxYearSelect.tsx'
+import { taxYearKeyDates, taxYearLabel } from '../tax-year.ts'
+import { useTaxYear } from '../useTaxYear.ts'
 
 type TaxSummary = {
   taxYear: string
@@ -20,14 +23,6 @@ type TaxSummary = {
 type SetAsideSaved = {
   taxSetAsidePence: number
 }
-
-const TAX_YEAR = 2026
-
-const KEY_DATES = [
-  { date: '5 April 2027', detail: 'The tax year ends' },
-  { date: '31 January 2028', detail: 'File online and pay' },
-  { date: '31 July 2028', detail: 'The second payment on account, if there is one' },
-] as const
 
 function namedPersonalAllowance(assumptions: string[]): string {
   const sentence = assumptions[1] ?? ''
@@ -77,6 +72,7 @@ function parsePart(value: string): number | null {
 }
 
 export function TaxSummaryPage() {
+  const { taxYear, years, setTaxYear } = useTaxYear()
   const [summary, setSummary] = useState<TaxSummary | null>(null)
   const [loadError, setLoadError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -88,7 +84,10 @@ export function TaxSummaryPage() {
 
   useEffect(() => {
     let gone = false
-    api<TaxSummary>(`/tax/summary?taxYear=${TAX_YEAR}`)
+    setLoading(true)
+    setLoadError('')
+    setSummary(null)
+    api<TaxSummary>(`/tax/summary?taxYear=${taxYear}`)
       .then((figures) => {
         if (gone) return
         const parts = splitPence(figures.taxSetAsidePence)
@@ -98,6 +97,7 @@ export function TaxSummaryPage() {
       })
       .catch((err: unknown) => {
         if (gone || (err instanceof ApiError && err.status === 401)) return
+        setSummary(null)
         setLoadError(err instanceof ApiError ? err.message : 'Could not load the tax summary')
       })
       .finally(() => {
@@ -106,7 +106,7 @@ export function TaxSummaryPage() {
     return () => {
       gone = true
     }
-  }, [])
+  }, [taxYear])
 
   async function onSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -145,9 +145,31 @@ export function TaxSummaryPage() {
     }
   }
 
+  const keyDates = taxYearKeyDates(taxYear)
+  const heading = (
+    <header className="tax-heading">
+      <p className="gold-line">HMRC estimate</p>
+      <div className="tax-heading-row">
+        <div>
+          <h1>Tax summary</h1>
+          <p className="lead">
+            This is an estimate for {summary?.taxYear ?? taxYearLabel(taxYear)}.
+          </p>
+        </div>
+        <TaxYearSelect
+          id="tax-summary-year"
+          taxYear={taxYear}
+          years={years}
+          onChange={setTaxYear}
+        />
+      </div>
+    </header>
+  )
+
   if (loading || !summary) {
     return (
       <section className="tax-page">
+        {heading}
         {loadError ? <FormError message={loadError} /> : <p className="notice">Loading…</p>}
       </section>
     )
@@ -166,11 +188,7 @@ export function TaxSummaryPage() {
 
   return (
     <section className="tax-page">
-      <header className="tax-heading">
-        <p className="gold-line">HMRC estimate</p>
-        <h1>Tax summary</h1>
-        <p className="lead">This is an estimate for {summary.taxYear}.</p>
-      </header>
+      {heading}
 
       <p className="tax-warning" role="note">
         {summary.disclaimer}
@@ -263,7 +281,7 @@ export function TaxSummaryPage() {
           {shortfall > 0 ? (
             <div className="set-aside-short">
               <p className="set-aside-gap">{formatPounds(shortfall)} still to set aside.</p>
-              <p>Set aside the rest before 31 January 2028.</p>
+              <p>Set aside the rest before {keyDates.fileAndPay}.</p>
             </div>
           ) : null}
         </form>
@@ -293,12 +311,18 @@ export function TaxSummaryPage() {
       <section className="panel" aria-labelledby="dates-heading">
         <h2 id="dates-heading">Key dates</h2>
         <ul className="tax-dates">
-          {KEY_DATES.map((item) => (
-            <li key={item.date}>
-              <time>{item.date}</time>
-              <span>{item.detail}</span>
-            </li>
-          ))}
+          <li>
+            <time>{keyDates.yearEnds}</time>
+            <span>The tax year ends</span>
+          </li>
+          <li>
+            <time>{keyDates.fileAndPay}</time>
+            <span>File online and pay</span>
+          </li>
+          <li>
+            <time>{keyDates.secondPayment}</time>
+            <span>The second payment on account, if there is one</span>
+          </li>
         </ul>
       </section>
     </section>
