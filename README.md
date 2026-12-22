@@ -175,6 +175,16 @@ npm run dev --prefix client
 
 On startup the API creates the receipts bucket if it is missing. MinIO's console is http://localhost:9001 (user `theratax`, password `theratax-secret`).
 
+A dummy receipt for trying the expense upload is [docs/samples/receipt-demo.pdf](docs/samples/receipt-demo.pdf). Use sample data only.
+
+To wipe local Docker data, including the database and receipt files:
+
+```bash
+docker compose down -v
+```
+
+Then run `docker compose up -d` and `npx prisma migrate dev` again before starting the API.
+
 ## Tests
 
 ```bash
@@ -199,6 +209,13 @@ src/prisma/          the only place that constructs the Prisma client
 prisma/schema.prisma
 client/src/pages/    the screens above
 docs/api-spec.md     HTTP contract
+docs/samples/        dummy receipt and notes for a demo
 ```
 
 A tax year runs from 6 April to 5 April. Supported years run from 2026 through the tax year that contains today in London. The rate card used here is for England, Wales, and Northern Ireland.
+
+## Known limitations
+
+- Income, Expenses, and Tax summary stay on tax year 2026–27. Those screens do not offer a year picker.
+- Tax figures are an estimate for planning. They are not a tax return and not advice. Tax summary says `This is an estimate for 2026-27.`
+- Sample files for a demo live in `docs/samples/`. Use dummy data only.
