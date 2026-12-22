@@ -156,7 +156,7 @@ export default function App() {
         />
         <Route
           path="/forgot-password"
-          element={token ? <Navigate to="/work-setting" replace /> : <ForgotPasswordPage />}
+          element={<ForgotPasswordPage />}
         />
         <Route element={<Protected token={token} onSessionEnd={refreshSession} />}>
           {menu.map((item) => (

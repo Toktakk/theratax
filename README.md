@@ -8,7 +8,7 @@ The figures are for planning. They are an estimate, not a tax return and not adv
 
 ## What you can do
 
-- Register and sign in. Remember me keeps the session for 7 days. Leave it unticked and the session lasts 1 day. Forgot password returns a reset token from the API on this machine, because email is not sent.
+- Register and sign in. Remember me keeps the session for 7 days. Leave it unticked and the session lasts 1 day. Forgot password emails a reset link. The API does not return the token.
 - Save the business name, the address printed on an invoice, and a default hourly rate. A new account starts at £25.
 - Keep workplaces, clients, treatment types with an hourly rate, weekday and weekend guarantees, and fixed extras. A new account starts at a £100 weekday guarantee and a £150 weekend guarantee.
 - Set one work day: one date, one workplace, and any number of clients. The order in the list is that day's client number.
@@ -26,7 +26,7 @@ The client runs at http://localhost:5173. With no session, the only screens are 
 | --- | --- |
 | `/` | Sign in |
 | `/register` | Create an account. After that, the app opens Business settings. |
-| `/forgot-password` | Ask this machine for a reset token, then set a new password. |
+| `/forgot-password` | Ask for a reset email, then set a new password from the link. |
 | `/work-setting` | Set the date, the workplace, and the clients for that day. |
 | `/dashboard` | This month's totals, tax-year profit, and recent activity. |
 | `/log` | Log a treatment one person at a time. |
@@ -121,6 +121,7 @@ The client runs at http://localhost:5173. With no session, the only screens are 
 - Database: PostgreSQL 16 through Prisma 7
 - Receipt files: S3-compatible storage (MinIO in Docker)
 - Invoice PDF: pdf-lib
+- Password reset email: Resend
 - Client: React 19, React Router 7, Vite
 
 The API listens on http://localhost:3000. The client calls that origin, and CORS allows http://localhost:5173 only. There is no `/api` prefix. The HTTP contract is [docs/api-spec.md](docs/api-spec.md).
@@ -152,7 +153,12 @@ S3_ENDPOINT=http://localhost:9000
 S3_ACCESS_KEY=theratax
 S3_SECRET_KEY=theratax-secret
 S3_BUCKET=receipts
+CLIENT_ORIGIN=http://localhost:5173
+RESEND_API_KEY=re_your_key
+MAIL_FROM=TheraTax <beth.t@example.com>
 ```
+
+`RESEND_API_KEY` comes from Resend. Until a domain is verified there, Resend delivers only to the email of the account owner. Do not put the real key in git.
 
 Apply the schema and generate the Prisma client. The generated client is not in git.
 
@@ -197,6 +203,7 @@ npm test
 
 ```
 src/auth/            register, sign in, session, password reset
+src/mail/            password reset email
 src/business/        name, address, default hourly rate
 src/directory/       workplaces, clients, treatment types, guarantees, extras
 src/work-days/       one day, one workplace, clients in order
@@ -218,3 +225,4 @@ A tax year runs from 6 April to 5 April. Supported years run from 2026 through t
 
 - Tax figures are an estimate for planning. They are not a tax return and not advice. Tax summary names the selected year, for example `This is an estimate for 2026-27.`
 - Sample files for a demo live in `docs/samples/`. Use dummy data only.
+- Password reset needs `RESEND_API_KEY`, `MAIL_FROM`, and `CLIENT_ORIGIN`. Until a Resend domain is verified, mail goes only to the Resend account owner's address.

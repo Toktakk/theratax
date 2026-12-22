@@ -42,8 +42,8 @@ There is no `passwordHash` in JSON. Business fields are `null` until they are sa
 | POST | `/auth/register` | 6 | Register, then receive a 7-day token |
 | POST | `/auth/login` | 6 | Sign in |
 | POST | `/auth/logout` | 6 | Delete the current session |
-| POST | `/auth/forgot-password` | 6 | Issue a reset token on this machine |
-| POST | `/auth/reset-password` | 6 | Set a new password with that token |
+| POST | `/auth/forgot-password` | 6 | Email a reset link when the account exists |
+| POST | `/auth/reset-password` | 6 | Set a new password with the token from that link |
 | GET | `/users/me` | 6 | The user of the token |
 | PATCH | `/users/me/business` | 7 | Name, address, and the default rate |
 | GET | `/directory` | 8 | Workplaces, clients, treatment types, extras, and guarantees in one payload |
@@ -124,13 +124,13 @@ The session from register lasts 7 days.
 { "email": "emma@theratax.co.uk" }
 ```
 
-It returns `200` whenever the email passes validation. If the account exists, the body has a `resetToken` that lasts 30 minutes.
+It returns `200` whenever the email passes validation and reset mail is configured. The body is the same whether or not the account exists. There is no `resetToken` in the response.
 
 ```json
-{ "message": "If that email is registered, the reset token is in this response.", "resetToken": "hex" }
+{ "message": "If that email is registered, a reset link is on its way." }
 ```
 
-If the account does not exist, the same message is returned with no `resetToken` key. No email leaves this machine.
+If the account exists, the API stores a SHA-256 hash of a new token, then emails a link `{CLIENT_ORIGIN}/forgot-password?token=...`. The raw token lasts 30 minutes and can be used once. If `RESEND_API_KEY`, `MAIL_FROM`, or `CLIENT_ORIGIN` is missing, the status is `503` and `message` is `Password reset email is not configured`. If Resend cannot send the message, the status is `503` and `message` is `Could not send the reset email`.
 
 `POST /auth/reset-password`
 

@@ -1,23 +1,23 @@
-import { useState, type SubmitEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useState, type FormEvent } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { ApiError, api } from '../api.ts'
 import { FormError } from '../FormError.tsx'
 import { AuthFrame } from './AuthFrame.tsx'
 
 type ForgotResponse = {
   message: string
-  resetToken?: string
 }
 
 export function ForgotPasswordPage() {
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const token = params.get('token') ?? ''
   const [email, setEmail] = useState('')
-  const [resetToken, setResetToken] = useState('')
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
 
-  async function sendEmail(event: SubmitEvent<HTMLFormElement>) {
+  async function sendEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError('')
     setPending(true)
@@ -27,13 +27,7 @@ export function ForgotPasswordPage() {
         body: { email },
         auth: false,
       })
-      if (result.resetToken) {
-        setResetToken(result.resetToken)
-        setNote('This machine does not send email.')
-      } else {
-        setResetToken('')
-        setNote(result.message)
-      }
+      setNote(result.message)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not start the reset')
     } finally {
@@ -41,10 +35,9 @@ export function ForgotPasswordPage() {
     }
   }
 
-  async function resetPassword(event: SubmitEvent<HTMLFormElement>) {
+  async function resetPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
-    const token = String(form.get('token') ?? '')
     const password = String(form.get('password') ?? '')
     setError('')
     setPending(true)
@@ -65,44 +58,38 @@ export function ForgotPasswordPage() {
     <AuthFrame>
       <div className="card stack">
         <h2>Reset your password</h2>
-        <form onSubmit={(event) => void sendEmail(event)}>
-          <label>
-            Email
-            <input
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          </label>
-          <button className="primary" type="submit" disabled={pending}>
-            Send reset token
-          </button>
-        </form>
-        {note ? <p className="notice">{note}</p> : null}
-        {resetToken ? <p className="token">{resetToken}</p> : null}
-        <form onSubmit={(event) => void resetPassword(event)}>
-          <label>
-            Reset token
-            <input
-              name="token"
-              type="text"
-              required
-              value={resetToken}
-              onChange={(event) => setResetToken(event.target.value)}
-            />
-          </label>
-          <label>
-            New password
-            <input name="password" type="password" autoComplete="new-password" required />
-          </label>
-          <FormError message={error} />
-          <button className="primary" type="submit" disabled={pending}>
-            Set new password
-          </button>
-        </form>
+        {token ? (
+          <form onSubmit={(event) => void resetPassword(event)}>
+            <p className="notice">Choose a new password for this account.</p>
+            <label>
+              New password
+              <input name="password" type="password" autoComplete="new-password" required />
+            </label>
+            <FormError message={error} />
+            <button className="primary" type="submit" disabled={pending}>
+              Set new password
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={(event) => void sendEmail(event)}>
+            <label>
+              Email
+              <input
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </label>
+            <FormError message={error} />
+            <button className="primary" type="submit" disabled={pending}>
+              Send reset link
+            </button>
+            {note ? <p className="notice">{note}</p> : null}
+          </form>
+        )}
         <p className="form-links">
           <Link className="accent" to="/">
             Back to sign in

@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
@@ -6,6 +6,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import bcrypt from 'bcrypt';
+import { MailService } from '../mail/mail.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { LoginDto } from './dto/login.dto.js';
@@ -15,6 +16,10 @@ import { toPublicUser, type PublicUser } from './public-user.js';
 
 function newToken(): string {
   return randomBytes(32).toString('hex');
+}
+
+function hashToken(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
 }
 
 function expiry(days: number): Date {
@@ -31,7 +36,10 @@ type SessionResponse = {
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly mail: MailService,
+  ) {}
 
   private async openSession(
     user: SessionUser,
@@ -93,11 +101,9 @@ export class AuthService {
     await this.prisma.session.deleteMany({ where: { token } });
   }
 
-  async forgotPassword(
-    dto: ForgotPasswordDto,
-  ): Promise<{ message: string; resetToken?: string }> {
-    const message =
-      'If that email is registered, the reset token is in this response.';
+  async forgotPassword(dto: ForgotPasswordDto): Promise<{ message: string }> {
+    this.mail.ensureConfigured();
+    const message = 'If that email is registered, a reset link is on its way.';
     const user = await this.prisma.user.findUnique({
       where: { email: dto.email.toLowerCase() },
     });
@@ -106,19 +112,25 @@ export class AuthService {
     }
 
     const token = newToken();
-    await this.prisma.passwordReset.create({
+    const reset = await this.prisma.passwordReset.create({
       data: {
-        token,
+        tokenHash: hashToken(token),
         expiresAt: new Date(Date.now() + 30 * 60 * 1000),
         userId: user.id,
       },
     });
-    return { message, resetToken: token };
+    try {
+      await this.mail.sendPasswordReset(user.email, token);
+    } catch (error) {
+      await this.prisma.passwordReset.delete({ where: { id: reset.id } });
+      throw error;
+    }
+    return { message };
   }
 
   async resetPassword(dto: ResetPasswordDto): Promise<{ ok: true }> {
     const reset = await this.prisma.passwordReset.findUnique({
-      where: { token: dto.token },
+      where: { tokenHash: hashToken(dto.token) },
     });
     const stillValid =
       reset !== null &&

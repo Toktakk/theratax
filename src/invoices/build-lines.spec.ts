@@ -51,9 +51,7 @@ describe('buildLines', () => {
         occurredOn: '17-12-2026',
         topUpPence: 0,
         workplaceRecipient: true,
-        rows: [
-          { description: 'Client 1, Deep tissue, 2h', amountPence: 7500 },
-        ],
+        rows: [{ description: 'Client 1, Deep tissue, 2h', amountPence: 7500 }],
       },
     ]);
     expect(lines).toEqual([

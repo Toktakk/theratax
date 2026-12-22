@@ -1,4 +1,7 @@
-import { buildRecentActivity, type RecentActivityLog } from './recent-activity.js';
+import {
+  buildRecentActivity,
+  type RecentActivityLog,
+} from './recent-activity.js';
 
 function spaLog(
   id: number,
@@ -88,7 +91,9 @@ describe('buildRecentActivity', () => {
       [],
     );
 
-    expect(rows.map((row) => [row.occurredOn, row.title, row.amountPence])).toEqual([
+    expect(
+      rows.map((row) => [row.occurredOn, row.title, row.amountPence]),
+    ).toEqual([
       ['16-12-2026', 'Spa A', 12500],
       ['15-12-2026', 'Spa B', 8000],
     ]);
@@ -113,7 +118,11 @@ describe('buildRecentActivity', () => {
     const rows = buildRecentActivity(logs, []);
 
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toMatchObject({ title: 'Spa A', amountPence: 11000, detail: '11 clients' });
+    expect(rows[0]).toMatchObject({
+      title: 'Spa A',
+      amountPence: 11000,
+      detail: '11 clients',
+    });
     expect(rows[1]).toMatchObject({ title: 'John', amountPence: 4000 });
   });
 
