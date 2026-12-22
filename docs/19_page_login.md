@@ -29,9 +29,11 @@ On success, `saveSession` according to the checkbox, then go to `/work-setting`.
 
 File `client/src/pages/ForgotPasswordPage.tsx` at `/forgot-password`.
 
-The first form sends `POST /auth/forgot-password`. If there is a `resetToken`, show the whole token on screen, with a sentence that this machine does not send email. The second form takes the token and a new password, then sends `POST /auth/reset-password`. On success, go to `/` with a message that the password was changed.
+The email form sends `POST /auth/forgot-password` and shows the `message` as it is. Do not say this email is not in the system if the API did not say that. The API does not return a token.
 
-If there is no `resetToken`, show the `message` as it is. Do not say this email is not in the system if the API did not say that.
+When the page is opened from the email link, the token is in the query string. The page does not print that token. The new-password form sends `POST /auth/reset-password`. On success, go to `/` with a message that the password was changed.
+
+If reset mail is not configured, show the API message, such as `Password reset email is not configured`.
 
 ## Pass check
 
@@ -42,5 +44,7 @@ Sign in without ticking. Close the tab and you are sent back to the form.
 A wrong password shows the API's message on the form, and you are still at `/`.
 
 The register link goes to `/register` without firing sign-in.
+
+Forgot password shows `Send reset link`. A URL with `token` shows the new-password form and does not print the token.
 
 **Pass this step, then continue.** [Register](20_page_register.md) creates the account at `/register`.

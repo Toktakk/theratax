@@ -1,6 +1,6 @@
 # TheraTax — The user path
 
-1. **Sign in or register** — Email and password. Remember me keeps the session for 7 days. Leave it unticked and it lasts 1 day. Forgot password asks the API on this machine for a token, then confirms a new password.
+1. **Sign in or register** — Email and password. Remember me keeps the session for 7 days. Leave it unticked and it lasts 1 day. Forgot password emails a reset link, then the person sets a new password from that link. The API does not return the token.
 2. **Set up the business** — Name, the address for the invoice header, and the default hourly rate. Change them later from Business settings.
 3. **Directory and rates** — Keep workplaces, clients, treatment types with an hourly rate, weekday and weekend guarantees, and fixed-amount extras. Set them once, then reuse them.
 4. **Work day** — Pick one date, one workplace, and any number of clients. The order in the list is that day's client number. Every row saved that day uses the same workplace.
@@ -10,7 +10,7 @@
 8. **Invoice** — Pick a workplace or a client, then one day, one week, or one month. The invoice is taken from the rows in that range. A workplace invoice adds a daily guarantee top-up line when the treatment total is below the floor. A client invoice has no guarantee line. Download the PDF, then mark it paid. Paying does not log the work again.
 9. **Tax** — Profit and the estimate for the tax year that contains today, from 2026–27 onward. Income is the money received on each day that has a treatment row, including the guarantee top-up. Expenses are the rows that were logged. Figures already stored are the figures the user typed on this screen.
 
-The screens are sign in (`/` in `SignInPage.tsx`), register (`/register`), work day (`/work-setting`), dashboard (`/dashboard`), log a treatment (`/log`), income (`/income`), expenses (`/expenses`), invoices (`/invoices`), tax (`/tax`), directory (`/directory`), and settings (`/settings`). The index is [`18_plan_pages.md`](18_plan_pages.md).
+The screens are sign in (`/` in `SignInPage.tsx`), register (`/register`), forgot password (`/forgot-password`), work day (`/work-setting`), dashboard (`/dashboard`), log a treatment (`/log`), income (`/income`), expenses (`/expenses`), invoices (`/invoices`), tax (`/tax`), directory (`/directory`), and settings (`/settings`). The index is [`18_plan_pages.md`](18_plan_pages.md).
 
 The step that has to stay fast is step 5: one request per person. The receipt file is a second request when there is a file. Invoices and tax may take a short load.
 

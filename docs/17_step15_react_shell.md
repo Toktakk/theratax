@@ -45,7 +45,7 @@ If the tool asks, choose React and TypeScript. `client/package.json` already has
 
 `client/src/pages/RegisterPage.tsx` has name, email, and password. On success, store the token as remembered for 7 days, then go to `/settings` so the business can be filled in next.
 
-`client/src/pages/ForgotPasswordPage.tsx` sends the email, shows `resetToken` when there is one, then has a new-password form that calls `POST /auth/reset-password`.
+`client/src/pages/ForgotPasswordPage.tsx` asks for a reset email. When the URL has `token`, it shows a new-password form that calls `POST /auth/reset-password`. It does not show a token from the API.
 
 `client/src/pages/ShellPage.tsx` takes the page name as text in the middle of the screen. Use it for every route whose page file is not open yet.
 

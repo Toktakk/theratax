@@ -33,7 +33,7 @@ flowchart TD
 3. [Add Prisma](05_step03_add_prisma.md) so the app can reach Postgres. `GET /` is still `TheraTax. Calm books. Clear mind.` There is still no business table.
 4. [Enable ValidationPipe](06_step04_enable_validation_pipe.md) Prove that an unknown field is rejected, then delete the probe route.
 5. [Day pay and tax](07_step05_day_pay_and_tax.md) Lock the figures with tests. There is still no HTTP route.
-6. [Register and sign in](08_step06_register_and_login.md) A token, Remember me, and password reset on this machine.
+6. [Register and sign in](08_step06_register_and_login.md) A token, Remember me, and password reset by email.
 7. [Business settings](09_step07_business_settings.md) Name, address, and the default rate.
 8. [Directory](10_step08_directory.md) Workplaces, clients, treatment types, guarantees, and extras.
 9. [Work day](11_step09_work_setting.md) One day, one workplace, several clients in order.
@@ -122,6 +122,7 @@ src/app.module.ts
 src/prisma/
 src/tax-engine/     day's pay formula, tax formula, and dates
 src/auth/           register, sign in, current user, password reset
+src/mail/           password reset email
 src/business/       name, address, default rate
 src/directory/      workplaces, clients, treatment types, guarantees, extras
 src/work-days/      one day, one workplace
