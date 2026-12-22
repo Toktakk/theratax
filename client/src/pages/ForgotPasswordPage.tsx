@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ApiError, api } from '../api.ts'
 import { FormError } from '../FormError.tsx'
@@ -17,7 +17,7 @@ export function ForgotPasswordPage() {
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
 
-  async function sendEmail(event: FormEvent<HTMLFormElement>) {
+  async function sendEmail(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setError('')
     setPending(true)
@@ -41,7 +41,7 @@ export function ForgotPasswordPage() {
     }
   }
 
-  async function resetPassword(event: FormEvent<HTMLFormElement>) {
+  async function resetPassword(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const token = String(form.get('token') ?? '')
