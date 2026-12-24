@@ -124,11 +124,16 @@ TheraTax เป็นสมุดบัญชีของนักนวดท�
 - อีเมลรีเซ็ตรหัส: Resend
 - ไคลเอนต์: React 19, React Router 7, Vite
 
-API ฟังที่ http://localhost:3000 ไคลเอนต์เรียกต้นทางนี้ และ CORS อนุญาตเฉพาะ http://localhost:5173 ไม่มีคำนำหน้า `/api` สัญญา HTTP อยู่ที่ [docs/api-spec.md](docs/api-spec.md)
+API ฟังที่ http://localhost:3000 ไคลเอนต์เรียกต้นทางนี้ และ CORS อนุญาตเฉพาะ http://localhost:5173 ไม่มีคำนำหน้า `/api`
 
 ไคลเอนต์เป็นเว็บสำหรับเบราว์เซอร์บนคอมพิวเตอร์ และความกว้างระดับมือถือ หน้าตาเปลี่ยนที่ 980px และ 640px เปิดที่ http://localhost:5173
 
-เกณฑ์ตรวจรับและผลการทดสอบอยู่ที่ [docs/capstone.md](docs/capstone.md)
+## เอกสาร
+
+- [สัญญา HTTP](docs/api-spec.md)
+- [บันทึก Capstone และผลการทดสอบ](docs/capstone.md)
+- [พาเลตต์สี](design/periwinkle-apricot/README.md)
+- [ใบเสร็จสมมติ](docs/samples/receipt-demo.pdf)
 
 ## สิ่งที่ต้องมี
 
@@ -145,17 +150,10 @@ npm install
 npm install --prefix client
 ```
 
-สร้าง `.env` ที่รากของรีโพซิทอรี อย่าคอมมิตไฟล์นี้ ค่าด้านล่างตรงกับ `docker-compose.yml` และใช้บนเครื่องนี้เท่านั้น
+คัดลอกไฟล์ตัวอย่างของค่าแวดล้อม อย่าคอมมิต `.env` ค่าฐานข้อมูลและ MinIO บนเครื่องนี้ตรงกับ `docker-compose.yml`
 
-```
-DATABASE_URL=postgresql://theratax:theratax@localhost:5432/theratax_dev
-S3_ENDPOINT=http://localhost:9000
-S3_ACCESS_KEY=theratax
-S3_SECRET_KEY=theratax-secret
-S3_BUCKET=receipts
-CLIENT_ORIGIN=http://localhost:5173
-RESEND_API_KEY=re_your_key
-MAIL_FROM=TheraTax <beth.t@example.com>
+```bash
+cp .env.example .env
 ```
 
 `RESEND_API_KEY` มาจาก Resend ถ้ายังไม่ยืนยันโดเมน Resend จะส่งได้เฉพาะอีเมลของเจ้าของบัญชี อย่าใส่คีย์จริงลง git
@@ -216,7 +214,9 @@ src/prisma/          ที่เดียวที่สร้างไคล�
 prisma/schema.prisma
 client/src/pages/    หน้าจอด้านบน
 docs/api-spec.md     สัญญา HTTP
+docs/screenshots/    ภาพหน้าจอใน README นี้
 docs/samples/        ใบเสร็จและบันทึกสมมติสำหรับเดโม
+design/              พาเลตต์สีและไฟล์โลโก้
 ```
 
 ปีภาษีเริ่ม 6 เมษายน ถึง 5 เมษายน ปีที่รองรับเริ่มจาก 2026 จนถึงปีภาษีที่บรรจุวันนี้ในลอนดอน อัตราที่ใช้เป็นของอังกฤษ เวลส์ และไอร์แลนด์เหนือ

@@ -1,6 +1,6 @@
 # TheraTax HTTP contract
 
-This file is the contract every step refers to. Routes have no `/api` prefix. The port is `3000`. Money is an integer number of pence. Civil dates are `DD-MM-YYYY`. Clock times are ISO 8601.
+This file is the HTTP contract for the TheraTax API. Routes have no `/api` prefix. The local port is `3000`. Money is an integer number of pence. Civil dates are `DD-MM-YYYY`. Clock times are ISO 8601.
 
 A request that must know the user uses the header `Authorization: Bearer <token>`. No token, an unknown token, or an expired token gets `401` and `message` is `Unauthorized`.
 
@@ -32,59 +32,60 @@ A field the contract does not list in the body is rejected, because the pipe set
 }
 ```
 
-There is no `passwordHash` in JSON. Business fields are `null` until they are saved. The default rate is born with the account at `2500`. The guarantees are born at `10000` and `15000`, even though the route that edits those values arrives in a later step. A column is added in the step that owns it. Before that step, the `GET /users/me` response still has no key for a column that does not exist yet. Step 6 has only `id`, `email`, and `name`. Step 7 adds the business fields and `defaultHourlyRatePence`. Step 8 adds the two guarantee fields. Step 13 adds `taxSetAsidePence`.
+There is no `passwordHash` in JSON. Business fields are `null` until they are saved. The default rate starts at `2500`. The guarantees start at `10000` and `15000`.
 
 ## Route table
 
-| Method | Path | Step | Meaning |
-| --- | --- | --- | --- |
-| GET | `/` | 1 | The process is alive. The body is `TheraTax. Calm books. Clear mind.` |
-| POST | `/auth/register` | 6 | Register, then receive a 7-day token |
-| POST | `/auth/login` | 6 | Sign in |
-| POST | `/auth/logout` | 6 | Delete the current session |
-| POST | `/auth/forgot-password` | 6 | Email a reset link when the account exists |
-| POST | `/auth/reset-password` | 6 | Set a new password with the token from that link |
-| GET | `/users/me` | 6 | The user of the token |
-| PATCH | `/users/me/business` | 7 | Name, address, and the default rate |
-| GET | `/directory` | 8 | Workplaces, clients, treatment types, extras, and guarantees in one payload |
-| POST | `/workplaces` | 8 | Add a workplace |
-| GET | `/workplaces` | 8 | My workplaces |
-| PATCH | `/workplaces/:id` | 8 | Edit the name |
-| DELETE | `/workplaces/:id` | 8 | Delete when no work day refers to it |
-| POST | `/clients` | 8 | Add a client |
-| GET | `/clients` | 8 | My clients |
-| PATCH | `/clients/:id` | 8 | Edit the name |
-| DELETE | `/clients/:id` | 8 | Delete when no work day or treatment row refers to it |
-| POST | `/treatment-types` | 8 | Add a treatment type with a rate |
-| GET | `/treatment-types` | 8 | List treatment types |
-| PATCH | `/treatment-types/:id` | 8 | Edit the name or the rate |
-| DELETE | `/treatment-types/:id` | 8 | Delete when no treatment row refers to it |
-| POST | `/additional-fees` | 8 | Add a fixed-amount extra |
-| GET | `/additional-fees` | 8 | List extras |
-| PATCH | `/additional-fees/:id` | 8 | Edit the name or the amount |
-| DELETE | `/additional-fees/:id` | 8 | Delete when no treatment row refers to it |
-| GET | `/pay-rules` | 8 | The two guarantees |
-| PATCH | `/pay-rules` | 8 | Edit the guarantees |
-| PUT | `/work-days` | 9 | Set or overwrite a work day |
-| GET | `/work-days?date=` | 9 | Read one work day |
-| POST | `/work-days/:date/logs` | 10 | Log one person's treatment |
-| PATCH | `/work-days/:date/logs/:id` | 10 | Change the hours and minutes of a saved row |
-| GET | `/work-days/:date/summary` | 10 | The day's rows and money received |
-| GET | `/income?taxYear=2026` | 10 | The year's income, from treatment rows |
-| POST | `/expenses` | 11 | Log an expense |
-| GET | `/expenses?taxYear=2026` | 11 | The year's expenses |
-| GET | `/expenses/:id` | 11 | One row |
-| POST | `/expenses/:id/receipt` | 12 | Attach one file |
-| GET | `/expenses/:id/receipt` | 12 | A 15-minute link |
-| GET | `/tax/summary?taxYear=2026` | 13 | The estimate |
-| PATCH | `/users/me/tax-set-aside` | 13 | Money already set aside |
-| GET | `/dashboard` | 13 | Totals for the dashboard |
-| POST | `/invoices/preview` | 14 | See the lines before saving |
-| POST | `/invoices` | 14 | Issue an invoice |
-| GET | `/invoices` | 14 | List invoices |
-| GET | `/invoices/:id` | 14 | One invoice |
-| GET | `/invoices/:id/pdf` | 14 | The PDF file |
-| POST | `/invoices/:id/pay` | 14 | Mark it paid |
+| Method | Path | Meaning |
+| --- | --- | --- |
+| GET | `/` | The process is alive. The body is `TheraTax. Calm books. Clear mind.` |
+| POST | `/auth/register` | Register, then receive a 7-day token |
+| POST | `/auth/login` | Sign in |
+| POST | `/auth/logout` | Delete the current session |
+| POST | `/auth/forgot-password` | Email a reset link when the account exists |
+| POST | `/auth/reset-password` | Set a new password with the token from that link |
+| GET | `/users/me` | The user of the token |
+| PATCH | `/users/me/business` | Name, address, and the default rate |
+| GET | `/directory` | Workplaces, clients, treatment types, extras, and guarantees in one payload |
+| POST | `/workplaces` | Add a workplace |
+| GET | `/workplaces` | My workplaces |
+| PATCH | `/workplaces/:id` | Edit the name |
+| DELETE | `/workplaces/:id` | Delete when no work day refers to it |
+| POST | `/clients` | Add a client |
+| GET | `/clients` | My clients |
+| PATCH | `/clients/:id` | Edit the name |
+| DELETE | `/clients/:id` | Delete when no work day or treatment row refers to it |
+| POST | `/treatment-types` | Add a treatment type with a rate |
+| GET | `/treatment-types` | List treatment types |
+| PATCH | `/treatment-types/:id` | Edit the name or the rate |
+| DELETE | `/treatment-types/:id` | Delete when no treatment row refers to it |
+| POST | `/additional-fees` | Add a fixed-amount extra |
+| GET | `/additional-fees` | List extras |
+| PATCH | `/additional-fees/:id` | Edit the name or the amount |
+| DELETE | `/additional-fees/:id` | Delete when no treatment row refers to it |
+| GET | `/pay-rules` | The two guarantees |
+| PATCH | `/pay-rules` | Edit the guarantees |
+| PUT | `/work-days` | Set or overwrite a work day |
+| GET | `/work-days?date=` | Read one work day |
+| POST | `/work-days/:date/logs` | Log one person's treatment |
+| PATCH | `/work-days/:date/logs/:id` | Change the hours and minutes of a saved row |
+| GET | `/work-days/:date/summary` | The day's rows and money received |
+| GET | `/income?taxYear=2026` | The year's income, from treatment rows |
+| POST | `/expenses` | Log an expense |
+| GET | `/expenses?taxYear=2026` | The year's expenses |
+| GET | `/expenses/:id` | One row |
+| PATCH | `/expenses/:id` | Change the expense category |
+| POST | `/expenses/:id/receipt` | Attach one file |
+| GET | `/expenses/:id/receipt` | A 15-minute link |
+| GET | `/tax/summary?taxYear=2026` | The estimate |
+| PATCH | `/users/me/tax-set-aside` | Money already set aside |
+| GET | `/dashboard` | Totals for the dashboard |
+| POST | `/invoices/preview` | See the lines before saving |
+| POST | `/invoices` | Issue an invoice |
+| GET | `/invoices` | List invoices |
+| GET | `/invoices/:id` | One invoice |
+| GET | `/invoices/:id/pdf` | The PDF file |
+| POST | `/invoices/:id/pay` | Mark it paid |
 
 Someone else's row gets `404`, not `403`. A duplicate name inside the same account gets `409`.
 
@@ -155,7 +156,7 @@ An unknown, expired, or already used token gets `400` and `message` is `Reset to
 }
 ```
 
-A string that is sent must not be empty after trimming, except `addressLine2`, which may be empty. `defaultHourlyRatePence` is an integer greater than 0. Success is `200`, as the full user for the steps reached so far.
+A string that is sent must not be empty after trimming, except `addressLine2`, which may be empty. `defaultHourlyRatePence` is an integer greater than 0. Success is `200`, as the full user.
 
 ## Directory
 
@@ -330,11 +331,12 @@ If `logs` is empty, `receivedPence` and `topUpPence` are 0. If there is at least
   "occurredOn": "16-11-2026",
   "payee": "The Linen Co.",
   "detail": "Towels and oils",
-  "amountPence": 8640
+  "amountPence": 8640,
+  "category": "treatment_supplies"
 }
 ```
 
-`payee` and `detail` are not empty. `amountPence` is an integer greater than 0. Success is `201`.
+`payee` and `detail` are not empty. `amountPence` is an integer greater than 0. `category` must be one of the ids in `src/expenses/expense-categories.ts`. An unknown category gets `400` and `message` is `Choose an expense type.` Success is `201`.
 
 ```json
 {
@@ -343,11 +345,15 @@ If `logs` is empty, `receivedPence` and `topUpPence` are 0. If there is at least
   "payee": "The Linen Co.",
   "detail": "Towels and oils",
   "amountPence": 8640,
+  "category": "treatment_supplies",
+  "treatment": "allowable",
   "hasReceipt": false
 }
 ```
 
-`GET /expenses?taxYear=2026` returns `{ "taxYear": "2026-27", "rows": [] }`. Order by date from newest to oldest, then by `id` descending. `GET /expenses/:id` returns one row. Otherwise `404`.
+`treatment` is `allowable`, `business_share`, or `not_allowable`. `GET /expenses?taxYear=2026` returns `{ "taxYear": "2026-27", "categories": [ ... ], "rows": [ ... ] }`. Order by date from newest to oldest, then by `id` descending. `GET /expenses/:id` returns one row. Otherwise `404`.
+
+`PATCH /expenses/:id` accepts `{ "category": "laundry" }` and returns `200` as the updated row.
 
 ## Receipts
 
@@ -372,11 +378,11 @@ Success is `201`.
 { "url": "http://localhost:9000/...", "expiresAt": "2026-12-01T02:15:00.000Z" }
 ```
 
-The link lasts 15 minutes. No file gets `404` and `message` is `Receipt was not found`. After this step, `hasReceipt` on an expense is `true` when a file exists.
+The link lasts 15 minutes. No file gets `404` and `message` is `Receipt was not found`. `hasReceipt` on an expense is `true` when a file exists.
 
 ## Tax and dashboard
 
-Year income is the sum of `receivedPence` for every work day in that year. A date with no treatment row is not added. Expenses are the sum of `amountPence` in that year. Paying an invoice does not change these two totals.
+Year income is the sum of `receivedPence` for every work day in that year. A date with no treatment row is not added. Allowable expenses are the sum of `amountPence` for rows whose category counts toward tax. Paying an invoice does not change these two totals.
 
 `GET /tax/summary?taxYear=2026`
 
@@ -426,7 +432,7 @@ The response:
 
 1. `Rates are for England, Wales, and Northern Ireland for 2026–27. Scottish Income Tax is not applied.`
 2. `Trading profit is treated as the user's only income. The personal allowance of £12,570 is applied in full and is not tapered.`
-3. `Income counts when a work day has at least one treatment log, including any guarantee top-up. Expenses count when they are logged. Marking an invoice paid does not change these totals.`
+3. `Income counts when a work day has at least one treatment log, including any guarantee top-up. Allowable expenses count when they are logged, including the business share entered for phone, home, and travel. Personal costs do not reduce these totals. Marking an invoice paid does not change them.`
 4. `Student loans, pension contributions, Marriage Allowance, and other reliefs are not applied.`
 5. `Class 2 National Insurance is not included in estimated tax owed. At or above £7,105 it is treated as paid. Below that, voluntary Class 2 is £3.65 a week and is not added here.`
 
@@ -534,6 +540,4 @@ With no treatment type, write `Default rate` in place of the treatment type name
 
 ## Outside the contract
 
-There is no VAT. Invoices are not emailed. There is no invoice that appears on its own every month. There is no Scottish tax. There is no student loan. There is no mileage. There is no car-cost method. There is no bonus typed onto a row. There is no expense category.
-
-**Pass this step, then continue.** The build order is the [build plan](02_project_plans.md). [Step 1](03_step01_understand_the_running_app.md) is where the app starts.
+There is no VAT. Invoices are not emailed. There is no invoice that appears on its own every month. There is no Scottish tax. There is no student loan. There is no mileage calculator. There is no car-cost method. There is no bonus typed onto a row.

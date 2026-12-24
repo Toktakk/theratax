@@ -124,11 +124,16 @@ The client runs at http://localhost:5173. With no session, the only screens are 
 - Password reset email: Resend
 - Client: React 19, React Router 7, Vite
 
-The API listens on http://localhost:3000. The client calls that origin, and CORS allows http://localhost:5173 only. There is no `/api` prefix. The HTTP contract is [docs/api-spec.md](docs/api-spec.md).
+The API listens on http://localhost:3000. The client calls that origin, and CORS allows http://localhost:5173 only. There is no `/api` prefix.
 
 The client is a web app for a current desktop browser and a phone-width browser. The layout changes at 980px and 640px. Open http://localhost:5173.
 
-Acceptance criteria and test results are in [docs/capstone.md](docs/capstone.md).
+## Documentation
+
+- [HTTP contract](docs/api-spec.md)
+- [Capstone notes and test results](docs/capstone.md)
+- [Colour palette](design/periwinkle-apricot/README.md)
+- [Sample receipt](docs/samples/receipt-demo.pdf)
 
 ## Prerequisites
 
@@ -145,17 +150,10 @@ npm install
 npm install --prefix client
 ```
 
-Create `.env` in the repository root. Do not commit it. These values match `docker-compose.yml` and are for this machine only.
+Copy the example environment file. Do not commit `.env`. The local database and MinIO values match `docker-compose.yml`.
 
-```
-DATABASE_URL=postgresql://theratax:theratax@localhost:5432/theratax_dev
-S3_ENDPOINT=http://localhost:9000
-S3_ACCESS_KEY=theratax
-S3_SECRET_KEY=theratax-secret
-S3_BUCKET=receipts
-CLIENT_ORIGIN=http://localhost:5173
-RESEND_API_KEY=re_your_key
-MAIL_FROM=TheraTax <beth.t@example.com>
+```bash
+cp .env.example .env
 ```
 
 `RESEND_API_KEY` comes from Resend. Until a domain is verified there, Resend delivers only to the email of the account owner. Do not put the real key in git.
@@ -216,7 +214,9 @@ src/prisma/          the only place that constructs the Prisma client
 prisma/schema.prisma
 client/src/pages/    the screens above
 docs/api-spec.md     HTTP contract
+docs/screenshots/    screens used in this README
 docs/samples/        dummy receipt and notes for a demo
+design/              colour palette and logo files
 ```
 
 A tax year runs from 6 April to 5 April. Supported years run from 2026 through the tax year that contains today in London. The rate card used here is for England, Wales, and Northern Ireland.
